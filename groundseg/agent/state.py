@@ -140,6 +140,11 @@ class GameState:
             d = json.loads(r["data"])
             d["tick"] = r["tick"]
             out[r["assembly_id"]] = d
+        # Only assets the game still reports: scrapped, destroyed or reset assets must not look alive.
+        pulse = self.store.latest_pulse()
+        if isinstance(pulse, dict) and isinstance(pulse.get("assemblies"), list):
+            live = {a.get("assembly_id") for a in pulse["assemblies"] if isinstance(a, dict)}
+            out = {k: v for k, v in out.items() if k in live}
         return out
 
     def asset_series(self, assembly_id: str, limit: int = 200) -> list[dict]:
