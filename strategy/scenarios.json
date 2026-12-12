@@ -8,7 +8,7 @@
     "zero_g_manufacturing": {"base_price_usd":175000,"demand_capacity":80.95059523809525,"tick_world_supply":0}
   },
   "projects": [
-    {"name":"Repeat solar pair","sector":"beamed_energy","cost":484502,"output":5.625,"delay":0,"wear":0.02,"operating_cost":0,"terminal_value":0},
-    {"name":"Lower-wear solar pair (hypothesis)","sector":"beamed_energy","cost":484502,"output":5.625,"delay":0,"wear":0.002,"operating_cost":0,"terminal_value":0}
+    {"name":"Repeat solar pair","sector":"beamed_energy","cost":688742,"output":5.625,"delay":0,"wear":0.02,"operating_cost":0,"terminal_value":0},
+    {"name":"Lower-wear solar pair (hypothesis)","sector":"beamed_energy","cost":688742,"output":5.625,"delay":0,"wear":0.002,"operating_cost":0,"terminal_value":0}
   ]
 }

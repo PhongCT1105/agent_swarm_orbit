@@ -1,5 +1,7 @@
 # Space Race v18.4 ground segment
 
+Run the [read-only capital desk](intelligence/README.md) with `python3 -m intelligence --live` and open http://127.0.0.1:8787.
+
 See the [investment strategy and offline scenario evaluator](strategy/README.md) before committing capital.
 
 From the repository root with Python 3.10+ and Bash, run

@@ -1,0 +1,9 @@
+{
+ "end_tick":10080, "reserve":25000, "runs":600, "seed":42,
+ "plans":[
+ {"name":"Existing pad and dish","agent":"Infrastructure","verified":false,"build":0,"transport":0,"maintenance":0,"failure":0,"wear":0,"delay":0,"output":0,"unit_price":4000,"note":"No booking rate assumed. Check settlement records before forecasting demand."},
+ {"name":"Repeat two SunSats","agent":"Energy","verified":true,"build":204240,"transport":484502,"maintenance":0,"failure":0,"wear":0.02,"delay":0,"output":5.625,"note":"Historical purchase proxy. Excludes rescue and operating costs. Output inferred from early receipts."},
+ {"name":"Lower wear pilot","agent":"Energy","verified":false,"build":102120,"transport":74100,"maintenance":100,"failure":0.1,"wear":0.002,"delay":5,"output":2.8125,"note":"Illustrative only. No confirmed ride at this price or evidence of tenfold wear improvement."},
+ {"name":"Zero gravity factory","agent":"Manufacturing","verified":false,"build":null,"transport":null,"maintenance":null,"failure":null,"wear":null,"delay":null,"output":null,"note":"Needs installed cost, delivered tonnes per tick, input costs, verified product price and survival data."}
+ ]
+}

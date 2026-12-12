@@ -41,14 +41,14 @@ At each productive tick the clearing price is base price divided by (1 + 0.65 ×
 | Choice | Mean change in NEV | Worst 10% average | Loss share |
 |---|---:|---:|---:|
 | Hold cash | $0 | $0 | 0% |
-| Repeat solar pair | −$422,323 | −$434,537 | 100% |
-| Hypothetical lower wear | +$56,854 | −$90,842 | 30.7% |
+| Repeat solar pair | −$626,563 | −$638,777 | 100% |
+| Hypothetical lower wear | −$147,386 | −$295,082 | 90.0% |
 
-The lower-wear pair averages +$122,586 under slow entry and −$25,213 under fast entry. At unchanged output, a cost below approximately $393,660 brings its modeled worst-decile average above zero. Verify both cost and durability before investing.
+The lower-wear pair averages −$81,654 under slow entry and −$229,453 under fast entry. At unchanged output, a cost below approximately $393,660 brings its modeled worst-decile average above zero. Verify both cost and durability before investing.
 
 ### Replace assumptions before acting
 
-- The $484,502 proxy combines a $308,155 Heavy-1 build and $176,347 of fuel purchases from tick 695. Purchases may serve multiple missions. Replace this with actual incremental deployment cost including payload and consumed inventory.
+- The $688,742 proxy includes a $308,155 Heavy-1 build and $176,347 of fuel purchases from tick 695 plus two $102,120 kits from tick 711. Purchases may serve multiple missions. Replace this with actual incremental deployment cost including payload and consumed inventory.
 - Full-health output of 5.625 MWh/tick is inferred from $2,700 divided by the $480 base price. Replace with measured delivered units. Output scales with health until the 5% cutoff. The lower-wear case assumes a tenfold improvement to 0.2 percentage points per tick without added cost. No such improvement has been demonstrated.
 - Set delay in ticks, operating_cost in dollars per productive tick, failure_probability from 0 to 1 and terminal_value in eligible end dollars for a surviving project. These default to zero. No borrowing, automatic repairs, reinvestment or correlated outages are modeled.
 - Use a snapshot excluding the proposed new output. Existing supply is treated as external. For expansion of an existing fleet, separately account for lower prices on its previous sales. Verify available cash and reserve essential expenses outside this model.
@@ -63,7 +63,7 @@ The lower-wear pair averages +$122,586 under slow entry and −$25,213 under fas
 | Innovation | Feasible alternative, required materials and observed production | Enter a new project only with defensible inputs |
 | Risk | Health history, outages, repair costs and failed deployments | Challenge useful life and downside |
 
-These roles describe a review process. The executable implements the shared scenario evaluation. It does not launch autonomous agents. Before each decision, record the forecast, snapshot tick and assumptions. After 50 ticks compare predicted versus actual price, delivered units, health and net cash. Revise one assumption at a time and rerun on an unseen interval. Use local experiments first. No simulated purchases are needed to test the price formula.
+See the [live dashboard](../intelligence/README.md) for automated rule-based analysis. These roles describe a review process. The executable implements the shared scenario evaluation. It does not launch autonomous agents. Before each decision, record the forecast, snapshot tick and assumptions. After 50 ticks compare predicted versus actual price, delivered units, health and net cash. Revise one assumption at a time and rerun on an unseen interval. Use local experiments first. No simulated purchases are needed to test the price formula.
 
 ## Sources
 
