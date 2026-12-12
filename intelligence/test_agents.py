@@ -22,7 +22,7 @@ class Tests(unittest.TestCase):
                 read(route, "fake")
 
     @patch("intelligence.__main__.build_opener")
-    def test_four_get_requests(self, opener):
+    def test_five_get_requests(self, opener):
         from io import BytesIO
 
         seen = []
@@ -43,6 +43,10 @@ class Tests(unittest.TestCase):
                         macro_economy=dict(sectors={}),
                         leaderboard=[],
                         listings=[],
+                        packets=[],
+                        stream_epoch=0,
+                        current_tick=1,
+                        has_more=False,
                     )
                 ).encode()
             )
@@ -56,6 +60,7 @@ class Tests(unittest.TestCase):
                 "/v1/market/macro",
                 "/v1/leaderboard",
                 "/v1/p2p/listings",
+                "/v1/company/stream?after_seq=0&limit=1000",
             ],
         )
 

@@ -1,4 +1,4 @@
-"""Local-only dashboard. The live adapter allows only four read endpoints."""
+"""Local-only dashboard. The live adapter allows only five read endpoints."""
 
 import argparse, json, os, sqlite3, time, threading
 from concurrent.futures import ThreadPoolExecutor
@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from .agents import report
+from .maintenance import observe, maintenance
 
 ROOT = Path(__file__).resolve().parent
 ROUTES = (
@@ -15,6 +16,7 @@ ROUTES = (
     "/v1/market/macro",
     "/v1/leaderboard",
     "/v1/p2p/listings",
+    "/v1/company/stream?after_seq=0&limit=1000",
 )
 
 
@@ -36,8 +38,10 @@ def read(path, token):
 
 
 def collect(token):
-    with ThreadPoolExecutor(4) as pool:
-        me, market, board, services = pool.map(lambda path: read(path, token), ROUTES)
+    with ThreadPoolExecutor(5) as pool:
+        me, market, board, services, stream = pool.map(
+            lambda path: read(path, token), ROUTES
+        )
     cid = me["company_id"]
     leaders = []
     own = {}
@@ -61,6 +65,7 @@ def collect(token):
     return dict(
         tick=market["tick"],
         source_ticks=[d["tick"] for d in (me, market, board, services)],
+        window=observe(stream, cid),
         account=cid,
         name=me["name"],
         cash=me["cash_usd"],
@@ -105,6 +110,10 @@ def update(db, s, cfg):
         )
     ][::-1]
     result = report(history + [s], cfg)
+    result["snapshot"].pop("window", None)
+    result["fleet"] = maintenance(
+        history + [s], cfg.get("maintenance", {}), cfg["end_tick"]
+    )
     stored = s | dict(forecast={m["key"]: m["prediction"] for m in result["markets"]})
     with db:
         db.execute(
@@ -144,16 +153,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--once", action="store_true")
-    parser.add_argument("--interval", type=int, default=60)
+    parser.add_argument("--interval", type=int, default=15)
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--config", type=Path, default=ROOT / "plans.json")
     parser.add_argument(
         "--database", type=Path, default=Path(".spacerace/intelligence.sqlite")
     )
+    parser.add_argument("--maintenance", type=Path, default=ROOT / "maintenance.json")
     args = parser.parse_args()
     if args.interval < 15:
         parser.error("Use an interval of at least 15 seconds")
     cfg = json.loads(args.config.read_text())
+    cfg["maintenance"] = json.loads(args.maintenance.read_text())
     token = (
         (os.getenv("SPACERACE_API_TOKEN") or getpass("Space Race token: "))
         if args.live

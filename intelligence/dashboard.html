@@ -32,6 +32,23 @@ function spark(a){
  const lo=Math.min(...a),hi=Math.max(...a)
  return '<svg viewBox="0 0 200 52" preserveAspectRatio="none" aria-label="Price history"><polyline fill="none" stroke="#70e4ce" stroke-width="2" points="'+a.map((v,i)=>[200*i/(a.length-1),hi===lo?26:48-44*(v-lo)/(hi-lo)].join(',')).join(' ')+'"/></svg>'
 }
+function fleet(f){
+ if(!f?.reference)return '<h2>Fleet maintenance</h2><p>Use live mode for repair and stock observations.</p>'
+ const inventory=f.stocks.flatMap(r=>['parts','avionics'].map(k=>[esc(r.node),k,n(r.tick),n(r[k].have,3),n(r[k].rate,3),n(r[k].runway,1)]))
+ const units=f.units.map(u=>[esc(u.name),pct(u.health),pct(u.wear),n(u.eta),esc(u.model.action),pct(u.model.best?.trigger),usd(u.model.ceiling),usd(u.model.replacement)])
+ return `<h2>Fleet maintenance <small>Tick ${n(f.stream_tick)} · ${esc(f.status)}</small></h2>
+ ${f.alerts.map(a=>'<p class="bad">'+esc(a)+'</p>').join('')}
+ <p>${n(f.units.length)} assets visible · ${usd(f.income,2)} power sales per tick · ${n(f.observed,3)} t of parts used per tick over ${n(f.span)} ticks</p>
+ ${inventory.length?table(['Location','Material','Stock tick','Last tonnes','Est. t/tick','Est. ticks left'],inventory):'<p>Stock unknown. No current inventory reading.</p>'}
+ ${units.length?table(['Asset','Health','Wear/tick','Ticks to 5%','Cost model','Best repair trigger','Supply ceiling','Replacement net'],units):''}
+ <small>Estimates assume uninterrupted repairs. Shortages and power faults take priority. Unknown inputs appear as dashes.</small>
+ <details><summary>Repair experiment · one new producer · ${n(f.horizon)} ticks · ${pct(f.reference_wear)} wear per tick</summary>
+ ${table(['Repair at','Repairs','Parts (t)','Avionics (t)','Gross','Net before build'],f.reference.map(p=>[p.trigger?pct(p.trigger):'Never',p.count,n(p.parts,2),n(p.avionics,2),usd(p.gross),usd(p.net)]))}
+ <p>Illustrative inputs from maintenance.json. Net excludes deployment, delivery premiums and support craft. The supply ceiling compares the best repair cycle with running to failure.</p></details>
+ <details><summary>Finish scenarios · top 10 requires more than ${usd(f.minimum_top10,2)} per tick at fixed rival scores</summary>
+ ${table(['Net growth / tick','Final company value','Conditional rank'],f.ranks.map(r=>[usd(r.growth),usd(r.value),n(r.rank)]))}
+ <p>These are constant growth scenarios. Rivals are held at their current scores and ties count against us.</p></details>`
+}
 function render(d){
  const s=d.snapshot,first=d.history[0],multi=d.history.length>1
  const stale=d.error||d.live&&Date.now()-Date.parse(d.updated)>(d.interval+25)*1000
@@ -45,6 +62,7 @@ function render(d){
  <p>${d.pick==='Hold cash'?'No modeled proposal cleared all funding, evidence and downside checks.':'Candidate for human review. No order submitted.'}</p></div>
  <small>${n(d.remaining)} ticks to assumed finish<br>${n(d.runs)} cases per priced plan<br>Rank ${n(s.rank)} · ${new Date(d.updated).toLocaleTimeString()}</small></div>
  <div class="grid">${card('Net economic value',usd(s.nev),multi?'Change '+delta(s.nev,first.nev):'Company score')}${card('Cash',usd(s.cash),'Available balance')}${card('Power revenue',usd(s.energy),multi?'Change '+delta(s.energy,first.energy):'Cumulative')}${card('Downlink costs',usd(s.fees),multi?'Change '+delta(s.fees,first.fees):'Cumulative')}</div>
+ ${fleet(d.fleet)}
  <h2>Investment review</h2>
  ${table(['Project','Installed cost','Gross receipts','Mean Δ value','Worst 10% mean','Loss share','Payback¹','Decision'],d.plans.map(p=>[esc(p.name),usd(p.cost),usd(p.gross),usd(p.net),usd(p.tail),pct(p.loss),p.payback==null?'—':n(p.payback,1)+' ticks',esc(p.status)]))}
  <p><small>¹ Median among cases that repay the cost. Dashes indicate missing inputs or no payback. Loss shares describe hypothetical cases.</small></p>
