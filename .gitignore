@@ -1,7 +1,11 @@
 .DS_Store
 .env
+.env.*
 mcp.json
 data/
 __pycache__/
 *.pyc
 .venv/
+*.sqlite*
+*.db
+.spacerace/

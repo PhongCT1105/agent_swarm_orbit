@@ -1,0 +1,100 @@
+{"tick": 670, "kind": "action_receipt", "summary": "designed parametric vehicle 'Heavy-A' (bp-37244, Earth/Orbital, dry=77.9t, prop=870.0t, cost=$334951)", "ok": true}
+{"tick": 670, "kind": "action_receipt", "summary": "registered blueprint 'SunSat-1' (bp-37245)", "ok": true}
+{"tick": 670, "kind": "action_receipt", "summary": "registered blueprint 'SunSat-3' (bp-37246)", "ok": true}
+{"tick": 670, "kind": "action_receipt", "summary": "registered blueprint 'SunSat-6' (bp-37247)", "ok": true}
+{"tick": 695, "kind": "action_receipt", "summary": "built 'Heavy-1' (asm-37278) at earth_vandenberg for $308155", "ok": true}
+{"tick": 695, "kind": "action_receipt", "summary": "blueprint 'SunSat-3' requires Vacuum Orbital Shipyard assembly (use_local_fabrication=true at an orbital node with a deployed shipyard_core and required off-Earth BOM: 0.00t thorium, 1.20t refined_rare, 0.00t pgms, 1.35t zero_g_semiconductors)", "ok": false}
+{"tick": 695, "kind": "action_receipt", "summary": "bought 350.00t lox at earth_vandenberg for $51744 ($148/t)", "ok": true}
+{"tick": 695, "kind": "action_receipt", "summary": "bought 347.00t lox at earth_vandenberg for $56165 ($162/t)", "ok": true}
+{"tick": 695, "kind": "action_receipt", "summary": "bought 143.50t lch4 at earth_vandenberg for $48529 ($338/t)", "ok": true}
+{"tick": 695, "kind": "action_receipt", "summary": "bought 32.00t lh2 at earth_vandenberg for $19909 ($622/t)", "ok": true}
+{"tick": 695, "kind": "action_receipt", "summary": "compiled & uploaded Ascent flight software 'ascent_heavy_v1' (gnc-37279)", "ok": true}
+{"tick": 704, "kind": "action_receipt", "summary": "registered blueprint 'SunSat-2' (bp-37280)", "ok": true}
+{"tick": 704, "kind": "action_receipt", "summary": "registered blueprint 'SunSat-1b' (bp-37281)", "ok": true}
+{"tick": 704, "kind": "action_receipt", "summary": "registered blueprint 'Compute-1' (bp-37282)", "ok": true}
+{"tick": 704, "kind": "action_receipt", "summary": "registered blueprint 'Compute-2' (bp-37283)", "ok": true}
+{"tick": 704, "kind": "action_receipt", "summary": "registered blueprint 'Beamer-1' (bp-37284)", "ok": true}
+{"tick": 704, "kind": "action_receipt", "summary": "registered blueprint 'Beamer-4' (bp-37285)", "ok": true}
+{"tick": 704, "kind": "action_receipt", "summary": "registered blueprint 'Solar-2' (bp-37286)", "ok": true}
+{"tick": 711, "kind": "action_receipt", "summary": "packed payload kit 'Sun-1' (kit-37292, blueprint SunSat-1, 7.8t) at earth_vandenberg for $102120", "ok": true}
+{"tick": 711, "kind": "action_receipt", "summary": "packed payload kit 'Sun-2' (kit-37293, blueprint SunSat-1, 7.8t) at earth_vandenberg for $102120", "ok": true}
+{"tick": 711, "kind": "action_receipt", "summary": "refueled asm-37278 at earth_vandenberg: onboard now 870.00t total (LOX 695.5, LH2 31.5, LCH4 143.0, RP1 0.0, Xe 0.0) / 870.0t cap", "ok": true}
+{"tick": 711, "kind": "action_receipt", "summary": "bound Ascent GNC 'ascent_heavy_v1' (gnc-37279) to asm-37278", "ok": true}
+{"tick": 711, "kind": "action_receipt", "summary": "compiled & uploaded Edge Site Autonomy 'sunsat_v1' (edge-37294)", "ok": true}
+{"tick": 716, "kind": "action_receipt", "summary": "cannot launch directly from surface 'earth_vandenberg' to 'meo_ring'; stage through low parking orbit first (e.g. earth_vandenberg -> leo_return -> meo_ring)", "ok": false}
+{"tick": 751, "kind": "action_receipt", "summary": "bound Edge Site Autonomy 'sunsat_v1' (edge-37294) to asm-37278 (0-lag local control active)", "ok": true}
+{"tick": 751, "kind": "action_receipt", "summary": "ORBIT ACHIEVED (flt-37302): Orbit achieved at T+403.5s: 152.8 x 177.4 km (Max-Q 36.6 kPa, peak 5.7g, \u0394v 9088 m/s) | az=189.3\u00b0, inc=97.6\u00b0 (plane-change \u0394v=0 m/s) | payload 15.6t, fuel rem 41.6t", "ok": true}
+{"tick": 751, "kind": "event", "summary": "Heavy-1 reached sso_polar (153x177 km, Max-Q 36.6 kPa)!", "ok": null}
+{"tick": 752, "kind": "event", "summary": "asm-37278 arrived at sso_polar from earth_vandenberg (0.0t cargo, 2 kits)", "ok": null}
+{"tick": 753, "kind": "action_receipt", "summary": "deployed kit kit-37292 as 'Sun-1' (asm-37304) at sso_polar", "ok": true}
+{"tick": 753, "kind": "action_receipt", "summary": "bound Edge Site Autonomy 'sunsat_v1' (edge-37294) to asm-37304 (0-lag local control active)", "ok": true}
+{"tick": 753, "kind": "action_receipt", "summary": "deployed kit kit-37293 as 'Sun-2' (asm-37305) at sso_polar", "ok": true}
+{"tick": 753, "kind": "action_receipt", "summary": "bound Edge Site Autonomy 'sunsat_v1' (edge-37294) to asm-37305 (0-lag local control active)", "ok": true}
+{"tick": 753, "kind": "event", "summary": "TELEMETRY ANOMALY [cryo_ullage] on Heavy-1 (asm-37278) at sso_polar: Cryogenic tank ullage self-pressurizing (315.0 kPa; relief vents >285 kPa) \u2014 raise cryocooler_kw for Carnot ZBO", "ok": null}
+{"tick": 754, "kind": "event", "summary": "Conjunction avoided at sso_polar: Sun-1 (asm-37304) evaded 8.5 km/s pass (attitude dodge executed, 0% damage)", "ok": null}
+{"tick": 755, "kind": "event", "summary": "Conjunction avoided at sso_polar: Sun-2 (asm-37305) evaded 10.3 km/s pass (attitude dodge executed, 0% damage)", "ok": null}
+{"tick": 756, "kind": "event", "summary": "TELEMETRY ANOMALY [coolant_loop] on Heavy-1 (asm-37278) at sso_polar: Coolant Loop-A header pressure decaying (154.0 kPa, leak 32.0 kPa/tick) \u2014 switch coolant_loop=2 to isolate onto Loop-B", "ok": null}
+{"tick": 757, "kind": "event", "summary": "TELEMETRY ANOMALY [coolant_loop] on Sun-2 (asm-37305) at sso_polar: Coolant Loop-A header pressure decaying (154.0 kPa, leak 32.0 kPa/tick) \u2014 switch coolant_loop=2 to isolate onto Loop-B", "ok": null}
+{"tick": 758, "kind": "event", "summary": "TELEMETRY ANOMALY [coolant_loop] on Sun-1 (asm-37304) at sso_polar: Coolant Loop-A header pressure decaying (154.0 kPa, leak 32.0 kPa/tick) \u2014 switch coolant_loop=2 to isolate onto Loop-B", "ok": null}
+{"tick": 764, "kind": "event", "summary": "Conjunction avoided at sso_polar: Sun-1 (asm-37304) evaded 10.5 km/s pass (attitude dodge executed, 0% damage)", "ok": null}
+{"tick": 766, "kind": "action_receipt", "summary": "compiled & uploaded Edge Site Autonomy 'sunsat_v2' (edge-37321)", "ok": true}
+{"tick": 766, "kind": "action_receipt", "summary": "bound Edge Site Autonomy 'sunsat_v2' (edge-37321) to asm-37304 (0-lag local control active)", "ok": true}
+{"tick": 766, "kind": "action_receipt", "summary": "bound Edge Site Autonomy 'sunsat_v2' (edge-37321) to asm-37305 (0-lag local control active)", "ok": true}
+{"tick": 766, "kind": "action_receipt", "summary": "bound Edge Site Autonomy 'sunsat_v2' (edge-37321) to asm-37278 (0-lag local control active)", "ok": true}
+{"tick": 766, "kind": "event", "summary": "TELEMETRY ANOMALY [cryo_ullage] on Heavy-1 (asm-37278) at sso_polar: Cryogenic tank ullage self-pressurizing (315.0 kPa; relief vents >285 kPa) \u2014 raise cryocooler_kw for Carnot ZBO", "ok": null}
+{"tick": 767, "kind": "event", "summary": "Conjunction avoided at sso_polar: Sun-1 (asm-37304) evaded 8.3 km/s pass (attitude dodge executed, 0% damage)", "ok": null}
+{"tick": 774, "kind": "event", "summary": "Conjunction avoided at sso_polar: Heavy-1 (asm-37278) evaded 7.8 km/s pass (attitude dodge executed, 0% damage)", "ok": null}
+{"tick": 775, "kind": "action_receipt", "summary": "scrapped 'Heavy-1' (asm-37278) at sso_polar -> +20.2t metals, +13.4t structural_parts", "ok": true}
+{"tick": 775, "kind": "action_receipt", "summary": "off-Earth repair at 'sso_polar' requires co-located robotic capability (Fabricator, ShipyardCore, or FrameMobile rover)", "ok": false}
+{"tick": 775, "kind": "action_receipt", "summary": "off-Earth repair at 'sso_polar' requires co-located robotic capability (Fabricator, ShipyardCore, or FrameMobile rover)", "ok": false}
+{"tick": 777, "kind": "event", "summary": "Conjunction avoided at sso_polar: Sun-2 (asm-37305) evaded 10.5 km/s pass (attitude dodge executed, 0% damage)", "ok": null}
+{"tick": 783, "kind": "event", "summary": "Assembly Sun-2 at sso_polar degraded below 40% health (duty=1.00, bus=326.8K)", "ok": null}
+{"tick": 784, "kind": "event", "summary": "Assembly Sun-1 at sso_polar degraded below 40% health (duty=1.00, bus=329.2K)", "ok": null}
+{"tick": 784, "kind": "event", "summary": "Conjunction avoided at sso_polar: Sun-2 (asm-37305) evaded 7.6 km/s pass (attitude dodge executed, 0% damage)", "ok": null}
+{"tick": 787, "kind": "action_receipt", "summary": "registered blueprint 'RepairBot' (bp-37331)", "ok": true}
+{"tick": 787, "kind": "action_receipt", "summary": "packed payload kit 'Repair-1' (kit-37332, blueprint RepairBot, 7.3t) at earth_vandenberg for $78200", "ok": true}
+{"tick": 787, "kind": "action_receipt", "summary": "bought 413.50t lox at earth_vandenberg for $69021 ($167/t)", "ok": true}
+{"tick": 787, "kind": "action_receipt", "summary": "bought 90.00t lch4 at earth_vandenberg for $30916 ($344/t)", "ok": true}
+{"tick": 787, "kind": "action_receipt", "summary": "bought 15.50t lh2 at earth_vandenberg for $9671 ($624/t)", "ok": true}
+{"tick": 787, "kind": "action_receipt", "summary": "refueled asm_starter_lifter_1 at earth_vandenberg: onboard now 520.00t total (LOX 414.1, LH2 15.7, LCH4 90.2, RP1 0.0, Xe 0.0) / 520.0t cap", "ok": true}
+{"tick": 787, "kind": "action_receipt", "summary": "compiled & uploaded Ascent flight software 'ascent_mk1_v1' (gnc-37333)", "ok": true}
+{"tick": 787, "kind": "action_receipt", "summary": "bound Ascent GNC 'ascent_mk1_v1' (gnc-37333) to asm_starter_lifter_1", "ok": true}
+{"tick": 787, "kind": "action_receipt", "summary": "bound Edge Site Autonomy 'sunsat_v2' (edge-37321) to asm_starter_lifter_1 (0-lag local control active)", "ok": true}
+{"tick": 787, "kind": "action_receipt", "summary": "ORBIT ACHIEVED (flt-37334): Orbit achieved at T+532.0s: 152.0 x 208.5 km (Max-Q 34.8 kPa, peak 4.9g, \u0394v 9442 m/s) | az=189.3\u00b0, inc=97.6\u00b0 (plane-change \u0394v=0 m/s) | payload 7.3t, fuel rem 19.7t", "ok": true}
+{"tick": 787, "kind": "event", "summary": "Starter Lifter Mk-I reached sso_polar (152x209 km, Max-Q 34.8 kPa)!", "ok": null}
+{"tick": 787, "kind": "event", "summary": "Conjunction avoided at sso_polar: Sun-2 (asm-37305) evaded 10.4 km/s pass (attitude dodge executed, 0% damage)", "ok": null}
+{"tick": 788, "kind": "event", "summary": "asm_starter_lifter_1 arrived at sso_polar from earth_vandenberg (0.0t cargo, 1 kits)", "ok": null}
+{"tick": 789, "kind": "action_receipt", "summary": "deployed kit kit-37332 as 'Repair-1' (asm-37338) at sso_polar", "ok": true}
+{"tick": 789, "kind": "action_receipt", "summary": "bound Edge Site Autonomy 'sunsat_v2' (edge-37321) to asm-37338 (0-lag local control active)", "ok": true}
+{"tick": 789, "kind": "action_receipt", "summary": "robotic repair restored asm-37304 to 55% (+25%, 15.0 kWh, 0.78t parts, 0.15t avionics)", "ok": true}
+{"tick": 789, "kind": "action_receipt", "summary": "off-Earth robotic repair at 'sso_polar' requires 0.78t structural_parts (have 12.67t) + 0.15t avionics (have 0.12t)", "ok": false}
+{"tick": 789, "kind": "event", "summary": "TELEMETRY ANOMALY [cryo_ullage] on Starter Lifter Mk-I (asm_starter_lifter_1) at sso_polar: Cryogenic tank ullage self-pressurizing (315.0 kPa; relief vents >285 kPa) \u2014 raise cryocooler_kw for Carnot ZBO", "ok": null}
+{"tick": 789, "kind": "event", "summary": "Conjunction avoided at sso_polar: Repair-1 (asm-37338) evaded 9.3 km/s pass (attitude dodge executed, 0% damage)", "ok": null}
+{"tick": 790, "kind": "event", "summary": "TELEMETRY ANOMALY [thermal_bus] on Repair-1 (asm-37338) at sso_polar: Thermal bus overheating at 416.0K (>395K triggers avionics meltdown) \u2014 engage active coolant_loop & throttle duty_cycle", "ok": null}
+{"tick": 791, "kind": "event", "summary": "TELEMETRY ANOMALY [cryo_ullage] on Starter Lifter Mk-I (asm_starter_lifter_1) at sso_polar: Cryogenic tank ullage self-pressurizing (315.0 kPa; relief vents >285 kPa) \u2014 raise cryocooler_kw for Carnot ZBO", "ok": null}
+{"tick": 793, "kind": "event", "summary": "TELEMETRY ANOMALY [thermal_bus] on Sun-2 (asm-37305) at sso_polar: Thermal bus overheating at 358.1K (>395K triggers avionics meltdown) \u2014 engage active coolant_loop & throttle duty_cycle", "ok": null}
+{"tick": 793, "kind": "event", "summary": "TELEMETRY ANOMALY [thermal_bus] on Repair-1 (asm-37338) at sso_polar: Thermal bus overheating at 406.3K (>395K triggers avionics meltdown) \u2014 engage active coolant_loop & throttle duty_cycle", "ok": null}
+{"tick": 793, "kind": "event", "summary": "TELEMETRY ANOMALY [cryo_ullage] on Starter Lifter Mk-I (asm_starter_lifter_1) at sso_polar: Cryogenic tank ullage self-pressurizing (315.0 kPa; relief vents >285 kPa) \u2014 raise cryocooler_kw for Carnot ZBO", "ok": null}
+{"tick": 795, "kind": "event", "summary": "TELEMETRY ANOMALY [thermal_bus] on Sun-2 (asm-37305) at sso_polar: Thermal bus overheating at 368.6K (>395K triggers avionics meltdown) \u2014 engage active coolant_loop & throttle duty_cycle", "ok": null}
+{"tick": 795, "kind": "event", "summary": "TELEMETRY ANOMALY [cryo_ullage] on Starter Lifter Mk-I (asm_starter_lifter_1) at sso_polar: Cryogenic tank ullage self-pressurizing (315.0 kPa; relief vents >285 kPa) \u2014 raise cryocooler_kw for Carnot ZBO", "ok": null}
+{"tick": 796, "kind": "event", "summary": "Assembly Sun-1 at sso_polar degraded below 40% health (duty=1.00, bus=328.1K)", "ok": null}
+{"tick": 797, "kind": "event", "summary": "TELEMETRY ANOMALY [thermal_bus] on Sun-2 (asm-37305) at sso_polar: Thermal bus overheating at 381.4K (>395K triggers avionics meltdown) \u2014 engage active coolant_loop & throttle duty_cycle", "ok": null}
+{"tick": 797, "kind": "event", "summary": "TELEMETRY ANOMALY [cryo_ullage] on Starter Lifter Mk-I (asm_starter_lifter_1) at sso_polar: Cryogenic tank ullage self-pressurizing (315.0 kPa; relief vents >285 kPa) \u2014 raise cryocooler_kw for Carnot ZBO", "ok": null}
+{"tick": 798, "kind": "event", "summary": "CATASTROPHIC THERMAL RUNAWAY: Sun-2 (asm-37305) at sso_polar reached 400.5K (> 395K) \u2014 avionics fried!", "ok": null}
+{"tick": 800, "kind": "event", "summary": "TELEMETRY ANOMALY [thermal_bus] on Repair-1 (asm-37338) at sso_polar: Thermal bus overheating at 392.7K (>395K triggers avionics meltdown) \u2014 engage active coolant_loop & throttle duty_cycle", "ok": null}
+{"tick": 802, "kind": "event", "summary": "KESSLER ORBITAL COLLISION at sso_polar: uncontrolled Sun-2 (asm-37305) shattered at 10.4 km/s (420 GJ) \u00b7 +7.8t orbital debris, +3.7t salvage scattered", "ok": null}
+{"tick": 804, "kind": "event", "summary": "CATASTROPHIC THERMAL RUNAWAY: Repair-1 (asm-37338) at sso_polar reached 398.0K (> 395K) \u2014 avionics fried!", "ok": null}
+{"tick": 805, "kind": "event", "summary": "TELEMETRY ANOMALY [thermal_bus] on Sun-1 (asm-37304) at sso_polar: Thermal bus overheating at 356.0K (>395K triggers avionics meltdown) \u2014 engage active coolant_loop & throttle duty_cycle", "ok": null}
+{"tick": 807, "kind": "event", "summary": "TELEMETRY ANOMALY [thermal_bus] on Sun-1 (asm-37304) at sso_polar: Thermal bus overheating at 366.8K (>395K triggers avionics meltdown) \u2014 engage active coolant_loop & throttle duty_cycle", "ok": null}
+{"tick": 808, "kind": "event", "summary": "KESSLER ORBITAL COLLISION at sso_polar: uncontrolled Repair-1 (asm-37338) shattered at 9.6 km/s (306 GJ) \u00b7 +6.6t orbital debris, +3.7t salvage scattered", "ok": null}
+{"tick": 809, "kind": "event", "summary": "TELEMETRY ANOMALY [thermal_bus] on Sun-1 (asm-37304) at sso_polar: Thermal bus overheating at 379.9K (>395K triggers avionics meltdown) \u2014 engage active coolant_loop & throttle duty_cycle", "ok": null}
+{"tick": 810, "kind": "event", "summary": "CATASTROPHIC THERMAL RUNAWAY: Sun-1 (asm-37304) at sso_polar reached 400.7K (> 395K) \u2014 avionics fried!", "ok": null}
+{"tick": 810, "kind": "event", "summary": "KESSLER ORBITAL COLLISION at sso_polar: uncontrolled Sun-1 (asm-37304) shattered at 10.2 km/s (383 GJ) \u00b7 +7.4t orbital debris, +3.7t salvage scattered", "ok": null}
+{"tick": 811, "kind": "event", "summary": "Conjunction avoided at sso_polar: Starter Lifter Mk-I (asm_starter_lifter_1) evaded 11.1 km/s pass (attitude dodge executed, 0% damage)", "ok": null}
+{"tick": 816, "kind": "event", "summary": "Hypervelocity debris strike at sso_polar: unautonomous/unpowered Starter Lifter Mk-I (asm_starter_lifter_1) hit at 12.2 km/s \u00b7 health 54%, +2.2t shrapnel", "ok": null}
+{"tick": 817, "kind": "event", "summary": "Hypervelocity debris strike at sso_polar: unautonomous/unpowered Starter Lifter Mk-I (asm_starter_lifter_1) hit at 11.5 km/s \u00b7 health 40%, +2.7t shrapnel", "ok": null}
+{"tick": 822, "kind": "event", "summary": "Hypervelocity debris strike at sso_polar: unautonomous/unpowered Starter Lifter Mk-I (asm_starter_lifter_1) hit at 12.2 km/s \u00b7 health 25%, +2.4t shrapnel", "ok": null}
+{"tick": 823, "kind": "event", "summary": "TELEMETRY ANOMALY [avionics_seu] on Starter Lifter Mk-I (asm_starter_lifter_1) at sso_polar: SRAM EDAC uncorrected SEU count elevated (8) \u2014 command edac_scrub in step_site before SEL trips", "ok": null}
+{"tick": 824, "kind": "event", "summary": "TELEMETRY ANOMALY [cryo_ullage] on Starter Lifter Mk-I (asm_starter_lifter_1) at sso_polar: Cryogenic tank ullage self-pressurizing (315.0 kPa; relief vents >285 kPa) \u2014 raise cryocooler_kw for Carnot ZBO", "ok": null}
+{"tick": 829, "kind": "event", "summary": "Hypervelocity debris strike at sso_polar: unautonomous/unpowered Starter Lifter Mk-I (asm_starter_lifter_1) hit at 10.9 km/s \u00b7 health 11%, +2.2t shrapnel", "ok": null}
+{"tick": 830, "kind": "event", "summary": "KESSLER ORBITAL COLLISION at sso_polar: uncontrolled Starter Lifter Mk-I (asm_starter_lifter_1) shattered at 11.6 km/s (948 GJ) \u00b7 +14.0t orbital debris, +3.7t salvage scattered", "ok": null}
