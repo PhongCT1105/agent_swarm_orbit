@@ -468,12 +468,12 @@ class TestAutopilot(unittest.TestCase):
             r, calls = self._runner(tmp, items, rows)
             r._autopilot(100)
             kinds = [a["kind"] for _, acts, _ in calls for a in acts]
-            self.assertEqual(kinds, ["deploy_kit", "repair_assembly"])   # no placeholders, no non-routine kinds, healthy skipped
+            self.assertEqual(kinds, ["repair_assembly"])   # deploy_kit left to Launch, no non-routine kinds, healthy skipped
             self.assertTrue(all(d == "autopilot" for d, _, _ in calls))
             r._autopilot(105)
-            self.assertEqual(len(calls), 2)                               # deduped within 15 ticks
+            self.assertEqual(len(calls), 1)                               # deduped within 15 ticks
             r._autopilot(120)
-            self.assertEqual(len(calls), 4)
+            self.assertEqual(len(calls), 2)
 
 
 class TestThermalReflexNeverRaises(unittest.TestCase):
@@ -527,30 +527,6 @@ class TestPrecheckHook(unittest.TestCase):
                 res = org.execute("c1", "launch", [{"kind": "set_policy", "assembly_id": "a", "duty_cycle": 0.5}], "r", 10)
             self.assertEqual(res["status"], "rejected_by_precheck")
             self.assertEqual(disp.calls, [])
-
-
-class TestAutopilotRespectsRepack(unittest.TestCase):
-    def test_repacked_kit_is_not_redeployed(self):
-        from groundseg.agent.runner import OrgRunner
-        r = OrgRunner.__new__(OrgRunner)
-
-        class St:
-            def tick(self):
-                return 5600
-
-        class Store:
-            def receipts_since(self, t):
-                return [{"summary": "repacked 'sunsat-g1-pilot' (asm-46202) into kit kit-46230 (7.8t) at leo_return"}]
-
-        class H:
-            def pending(self):
-                return [{"type": "deploy_kit", "kit_id": "kit-46230",
-                         "steps": [{"action": {"kind": "deploy_kit", "kit_id": "kit-46230", "label": "x"}}]},
-                        {"type": "deploy_kit", "kit_id": "kit-1",
-                         "steps": [{"action": {"kind": "deploy_kit", "kit_id": "kit-1", "label": "y"}}]}]
-        r.state, r.store, r.handoff, r.repair = St(), Store(), H(), None
-        kits = [a["kit_id"] for _, acts in r._autopilot_actions() for a in acts]
-        self.assertEqual(kits, ["kit-1"])
 
 
 class TestTrimSell(unittest.TestCase):
