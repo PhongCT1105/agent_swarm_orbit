@@ -636,12 +636,14 @@ class OrgRunner:
         """Deterministic follow-through that needs no judgement: pending handoffs (deploy a kit that reached
         orbit, bind site autonomy, set duty cycle) and ready repairs. Returns [(reason, [actions])]."""
         out: List[tuple] = []
+        repacked = self._repacked_kits()
         if self.handoff is not None:
             try:
                 for it in self.handoff.pending():
                     acts = [s["action"] for s in it.get("steps") or [] if isinstance(s.get("action"), dict)]
                     acts = [x for x in acts if x.get("kind") in self.AUTOPILOT_KINDS
-                            and "<" not in json.dumps(x)]
+                            and "<" not in json.dumps(x)
+                            and not (x.get("kind") == "deploy_kit" and x.get("kit_id") in repacked)]
                     if acts:
                         out.append((f"handoff {it.get('type')} {it.get('assembly_id') or it.get('kit_id')}", acts))
             except Exception:
@@ -656,6 +658,16 @@ class OrgRunner:
             except Exception:
                 log.exception("autopilot repair scan failed")
         return out
+
+    def _repacked_kits(self) -> set:
+        """Kits an agent deliberately repacked (e.g. to escape debris): deploying them again is a judgement call."""
+        try:
+            tick = self.state.tick() or 0
+            return {m.group(1) for r in self.store.receipts_since(tick - 3000)
+                    for m in [re.search(r"repacked .* into kit (kit-[\w-]+)", r.get("summary") or "")] if m}
+        except Exception:
+            log.exception("repacked-kit scan failed")
+            return set()
 
     def _autopilot(self, tick: int) -> List[dict]:
         if self.gate.stopped():
