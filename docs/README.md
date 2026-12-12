@@ -1,7 +1,7 @@
-# Space Race | Swarm Engineering Hackathon
+# Space Race — Visual English Documentation
 
-English offline briefing and engineering playbook — December 12, 2026.
+Open **START_HERE.html** in any modern browser. It is a standalone offline guide with navigation, diagrams, charts, interactive economic models and a theme switch. Print / PDF uses the browser print dialog.
 
-Start with **FULL_GUIDE.html** (open directly in a browser) or **FULL_GUIDE.md** (for editors and coding agents). The `chapters/` directory contains the same guide split by topic. `SOURCE_INDEX.md` links to the organizers' documentation and `CHECKLIST.md` is a practical team execution checklist.
+FULL_GUIDE.md and chapters/ preserve the earlier English analysis for coding agents. FULL_GUIDE.html is the plain reading edition. SOURCE_INDEX.md and CHECKLIST.md provide references and implementation tasks.
 
-This is an independent English reconstruction of the earlier ChatGPT research and strategy briefing, not a verbatim mirror of the official website or an official SDK. Published mechanics are distinguished from proposed implementation choices and hypothetical examples. No live match credentials or actual test results are included. Some detailed mechanics are carried forward from the previous research and require verification against the current official specs and live catalog. The official SDK bundle must be downloaded from the authorized match server.
+This is an independent guide, not the official SDK. Live parameters and judging weights remain unverified; interactive examples are illustrative.
