@@ -26,7 +26,7 @@ MAX_RESERVE_FRAC = 0.80          # floor may be raised up to 80% of cash
 MIN_CYCLE_CAP = 50_000.0
 CYCLE_CAP_FRAC = 0.25            # per-cycle cap <= max($450k, 25% of cash)
 CYCLE_CAP_BASE = 450_000.0
-HOUR_CAP_FRAC = 0.40             # per-hour cap <= max($600k, 40% of cash)
+HOUR_CAP_FRAC = 0.60             # window cap <= max($600k, 60% of cash); window = last 240 game ticks
 HOUR_CAP_BASE = 600_000.0
 MAX_TEST_BUDGET = 50_000.0
 
@@ -84,7 +84,7 @@ class SpendingLimits:
         cur = self.current()
         b = bounds(self.cash_fn(), cur)
         return {"current": cur, "allowed": {k: [round(v.lo), round(v.hi)] for k, v in b.items()},
-                "rules": "caps scale with cash: per-cycle <= max($450k, 25% cash), per-hour <= max($600k, 40% cash) "
+                "rules": "caps scale with cash: per-cycle <= max($450k, 25% cash), per-window (last 240 ticks, ~10 real min) <= max($600k, 60% cash) "
                          "and >= per-cycle; test budget <= $50k; reserve floor >= $500k (raise only up to 80% cash)."}
 
     def set(self, requested: dict, reason: str, tick: Optional[int] = None) -> dict:

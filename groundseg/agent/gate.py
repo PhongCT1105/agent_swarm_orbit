@@ -79,8 +79,8 @@ class PolicyGate:
             reasons.append(f"cycle cap: spent {_usd(ctx.cycle_spent)} + cost {_usd(est)}"
                            f" > {_usd(cfg.max_spend_per_cycle)} per cycle")
         if ctx.hour_spent + est > cfg.max_spend_per_hour:
-            reasons.append(f"hour cap: spent {_usd(ctx.hour_spent)} in last hour + cost {_usd(est)}"
-                           f" > {_usd(cfg.max_spend_per_hour)} per hour")
+            reasons.append(f"hour cap: spent {_usd(ctx.hour_spent)} in last 240 ticks + cost {_usd(est)}"
+                           f" > {_usd(cfg.max_spend_per_hour)} per 240-tick window")
         return reasons
 
     def _pilot_reasons(self, actions: list[dict], ctx: GateContext, rationale: str) -> list[str]:

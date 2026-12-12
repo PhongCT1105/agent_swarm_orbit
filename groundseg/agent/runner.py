@@ -34,6 +34,7 @@ _WATCH_RE = re.compile(r"^\s*([\w\-]+)(?:\.(\w+))?\s*(<=|>=|<|>|==)\s*(-?[\d.]+)
 
 
 MATCH_END = 10080
+SPEND_WINDOW_TICKS = 240   # the "per-hour" cap is a rolling window of game ticks (~10 real minutes), not a real hour
 KEY_NAMES = ("ANTHROPIC_API_KEY", "CLAUDE_API_KEY")
 
 
@@ -502,7 +503,8 @@ class OrgRunner:
     def gate_context(self, cycle_spent: float) -> GateContext:
         kit_bp, pairs = self._kits_and_pairs()
         return GateContext(cash=self.state.cash(), cycle_spent=cycle_spent,
-                           hour_spent=self.memory.spent_since(time.time() - 3600),
+                           hour_spent=self.memory.spent_in_window(self.state.tick(), SPEND_WINDOW_TICKS,
+                                                                  SPEND_WINDOW_TICKS * 2.5),
                            test_spent=self.memory.total_spent("test_stand"), kit_blueprints=kit_bp,
                            pair_history_ticks=pairs, losing_pairs=set(LOSING_PAIRS))
 

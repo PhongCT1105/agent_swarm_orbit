@@ -207,6 +207,14 @@ class AgentMemory:
                               (since_ts,)).fetchone()
         return float(r["s"])
 
+    def spent_in_window(self, tick: int | None, window_ticks: int, window_s: float) -> float:
+        """Spend in the last `window_ticks` game ticks (rows without a tick fall back to wall-clock time)."""
+        if tick is None:
+            return self.spent_since(time.time() - window_s)
+        r = self.conn.execute("SELECT COALESCE(SUM(amount), 0) AS s FROM agent_spend WHERE (tick IS NOT NULL AND tick >= ?) "
+                              "OR (tick IS NULL AND ts >= ?)", (tick - window_ticks, time.time() - window_s)).fetchone()
+        return float(r["s"])
+
     def total_spent(self, source_prefix: str = "") -> float:
         r = self.conn.execute("SELECT COALESCE(SUM(amount), 0) AS s FROM agent_spend WHERE substr(source, 1, ?) = ?",
                               (len(source_prefix), source_prefix)).fetchone()
