@@ -1,0 +1,16 @@
+[Unit]
+Description=Nemo agent swarm (DRY-RUN: proposes, never sends; calls the Claude API)
+After=nemo-ingest.service
+Requires=nemo-ingest.service
+
+[Service]
+User=@USER@
+WorkingDirectory=/opt/nemo/agent_swarm_orbit
+EnvironmentFile=/etc/nemo/nemo.env
+# No --live: intended actions go to the outbox table only. Touch data/STOP to halt.
+ExecStart=/opt/nemo/.venv/bin/python -m groundseg agent run
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

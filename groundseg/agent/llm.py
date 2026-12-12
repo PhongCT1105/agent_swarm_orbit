@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
 
@@ -15,8 +16,15 @@ import anthropic
 
 log = logging.getLogger("groundseg.agent.llm")
 
-MODEL = "claude-opus-5-5"
-PRICES_PER_MTOK = {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00}
+# $SWARM_MODEL picks the model for every department and the CEO (default Claude Opus 5.5).
+MODEL_PRICES = {  # USD per million tokens; cache writes are 1.25x input (5-minute TTL)
+    "claude-opus-5-5": {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00},
+    "claude-fable-5-2": {"input": 8.00, "output": 40.00, "cache_read": 0.20, "cache_write": 10.00},
+}
+MODEL = os.environ.get("SWARM_MODEL", "claude-opus-5-5")
+if MODEL not in MODEL_PRICES:
+    raise SystemExit(f"SWARM_MODEL={MODEL!r} has no price entry; known: {', '.join(MODEL_PRICES)}")
+PRICES_PER_MTOK = MODEL_PRICES[MODEL]
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 MAX_TOOL_RESULT_CHARS = 20_000
 

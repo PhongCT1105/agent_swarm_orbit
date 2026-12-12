@@ -1,0 +1,7 @@
+[Unit]
+Description=Snapshot the Nemo databases (keeps the last 48)
+
+[Service]
+Type=oneshot
+User=@USER@
+ExecStart=/bin/bash -c 'ts=$(date +%%Y%%m%%dT%%H%%M); db=/opt/nemo/agent_swarm_orbit/data/groundseg.sqlite3; [ -f "$db" ] && sqlite3 "$db" ".backup /opt/nemo/backups/groundseg-$ts.sqlite3"; ls -1t /opt/nemo/backups/*.sqlite3 2>/dev/null | tail -n +49 | xargs -r rm -f'

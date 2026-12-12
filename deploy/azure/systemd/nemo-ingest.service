@@ -1,0 +1,15 @@
+[Unit]
+Description=Nemo stream ingestor (read-only, $0)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=@USER@
+WorkingDirectory=/opt/nemo/agent_swarm_orbit
+EnvironmentFile=/etc/nemo/nemo.env
+ExecStart=/opt/nemo/.venv/bin/python -m groundseg ingest
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
