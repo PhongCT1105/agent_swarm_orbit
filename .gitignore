@@ -1,1 +1,7 @@
 .DS_Store
+.env
+mcp.json
+data/
+__pycache__/
+*.pyc
+.venv/

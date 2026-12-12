@@ -1,0 +1,2 @@
+websockets>=12
+anthropic>=1.0
