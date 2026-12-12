@@ -24,10 +24,19 @@ Receipt matching
 
 Grade letters
     F  any action receipted failed, or the dispatch was rejected over HTTP
-    C  some action has no receipt within the window (unconfirmed), or >= 2 demerits
+    C  some action has no receipt within the window (unconfirmed), >= 2 demerits, or effect not_achieved
     B  1 demerit;   A  no demerit
     Demerits: cost overrun (actual > 1.3 x estimate, or > $5,000 on a $0 estimate); value shortfall
-    (expected > 0 and realized < 50% of it); a created assembly is a wreck (2 demerits when all are).
+    (expected > 0 and realized < 50% of it) or, without an expected value, an NEV share <= -$25k -- both
+    only when |NEV change vs trend| >= $25k (smaller moves are noise); a created assembly is a wreck
+    (2 demerits when all are).
+
+Effect (``effect`` = achieved | not_achieved | unknown; persisted inside ``note`` as "effect <x>")
+    A receipt only says the server accepted an action.  Observable effects are checked as well:
+    set_policy duty cut (vs the last commanded duty) -> bus_temp_k drops >= 0.5 K within 10 ticks
+    (unknown below 320 K: not a thermal measure); repair_assembly -> health rises (or a 'restored'
+    receipt); deploy_kit -> a deployed assembly; launch_transit -> ORBIT ACHIEVED / arrived.  Any miss
+    makes the unit not_achieved (not a success, at most C).
     ``realized_value`` = company NEV change over the window in excess of the pre-dispatch NEV trend
     (previous window of the same length), divided by the number of units dispatched in the window.
     A coarse, early attribution (None without NEV data); ``nev_delta`` keeps the raw change.
@@ -85,6 +94,22 @@ SECONDS_PER_TICK = 2.5              # wall-clock tick length, used only across a
 WALL_WINDOW_FACTOR = 2.0            # wall-clock window = maturity x this (ingest can lag)
 CLOCK_SLACK_S = 5.0
 VALUE_WEIGHT = 0.25                 # value realization is a noisy, early proxy: it moves trust least
+# effect checks (did the action change the world the way it was meant to?)
+EFFECT_TEMP_TICKS = 10              # a duty-cycle cut should lower bus_temp_k within this many ticks
+EFFECT_TEMP_DROP_K = 0.5            # ... by at least this much below the pre-dispatch reading
+EFFECT_LOOKBACK_TICKS = 10          # pre-dispatch reading must be at most this old
+EFFECT_HEALTH_RISE = 0.01           # a repair should raise health by at least this
+THERMAL_EFFECT_MIN_K = 320.0        # below this bus temp a duty cut is not a thermal measure: effect unknown
+EFFECTS = ("achieved", "not_achieved", "unknown")
+NEV_SIGNIFICANT_USD = 25_000.0      # NEV vs trend moves smaller than this are noise: they do not grade
+# lesson mining over the agent's own process mistakes
+REJECT_MIN = 2                      # same normalized gate/safety rejection reason this often -> lesson
+DUTY_FLIP_MIN = 3                   # duty-cycle direction reversals on one assembly -> lesson
+DUTY_FLIP_WINDOW = 20               # ... counted only when the reversing command came this soon after the last
+REFILE_MIN = 3                      # the same proposal title filed this often -> lesson
+REFILE_SIMILARITY = 0.85
+_EFFECT_RE = re.compile(r"\beffect (achieved|not_achieved|unknown)\b")
+_CYCLE_TICK_RE = re.compile(r"(?:^|-)c(\d+)(?:-|$)")
 
 try:  # department keys for calibration; the loop still works if org cannot be imported
     from .org import DEPARTMENTS as _DEPTS
@@ -300,6 +325,43 @@ def _needles(action: dict) -> tuple[list[str], list[str]]:
         if isinstance(v, str) and len(v) >= 3:
             weak.append(v.lower())
     return strong, weak
+
+
+def duty_of(action: dict) -> Optional[float]:
+    """duty_cycle of a set_policy action (top level or nested under 'policy'), else None."""
+    if not isinstance(action, dict) or action.get("kind") != "set_policy":
+        return None
+    v = _f(action.get("duty_cycle"))
+    if v is None and isinstance(action.get("policy"), dict):
+        v = _f(action["policy"].get("duty_cycle"))
+    return v
+
+
+def source_of(key: str, intent: str = "") -> str:
+    """Who issued an outbox batch: reflex / autopilot / the department or supervisor scope in the key."""
+    k = re.sub(r"-b\d+$", "", key or "")
+    it = (intent or "").lower()
+    if "reflex" in k or it.startswith("thermal reflex"):
+        return "reflex"
+    if "autopilot" in k or it.startswith("autopilot"):
+        return "autopilot"
+    m = re.search(r"-c\d+-\d+-(.+)$", k)
+    if m:
+        return m.group(1)
+    return k.rsplit("-", 1)[-1] or "unknown"
+
+
+def normalize_reason(text: str) -> str:
+    """A rejection reason with ids, amounts and ticks masked, for grouping repeats."""
+    return normalize_error(text)[:200]
+
+
+def _norm_title(title: str) -> str:
+    s = re.sub(r"\([^)]*\)", " ", (title or "").lower())          # '(re-file, hour cap now clear)', '(~$179k)'
+    s = re.sub(r"\bre-?file[sd]?\b( p#?\d+)?", " ", s)
+    s = _ID_RE.sub("<id>", s)
+    s = _NUM_RE.sub("#", s)
+    return re.sub(r"[\s:;,.]+", " ", s).strip()
 
 
 def match_score(action: dict, summary: str) -> int:
@@ -637,6 +699,7 @@ class LearningLoop:
         claimed: list[list] = []
         explicit_fail = http_rejected = False
         n_actions = 0
+        to_check: list[tuple[dict, str]] = []   # (action, outbox key) not explicitly failed
         for r in u["outbox"]:
             acts = r["_actions"]
             for a in acts:
@@ -654,10 +717,12 @@ class LearningLoop:
                 k = str(a.get("kind") or "?")
                 if rc is None:
                     unconfirmed.append(k)
+                    to_check.append((a, r["idempotency_key"]))
                     continue
                 claimed.append([rc["stream_epoch"], rc["seq"]])
                 if rc["ok"]:
                     ok_receipts.append(rc)
+                    to_check.append((a, r["idempotency_key"]))
                 else:
                     explicit_fail = True
                     failures.append(f"{k}: {str(rc['summary'] or '')[:200]}")
@@ -669,8 +734,11 @@ class LearningLoop:
             actual = 0.0
         else:
             actual = None
-        success = n_actions > 0 and not explicit_fail and not unconfirmed
         assets = self._assets(ok_receipts)
+        effect, effect_notes = self._unit_effect(to_check, t0, t1, ok_receipts, assets)
+        if effect == "not_achieved":
+            failures.extend(f"effect not achieved: {n}" for n in effect_notes if n.startswith("NOT "))
+        success = n_actions > 0 and not explicit_fail and not unconfirmed and effect != "not_achieved"
         nev, excess = self._nev_delta(t0, t1)
         concurrent = max(1, sum(1 for t in sent_ticks if t0 <= t < t1))
         realized = None if excess is None else round(excess / concurrent, 2)
@@ -683,9 +751,15 @@ class LearningLoop:
         if overrun:
             demerits += 1
             why.append(f"cost overrun {actual / est:.2f}x" if est > 0 else f"cost overrun on $0 estimate")
-        if expected is not None and expected > 0 and realized is not None and realized < VALUE_SHORTFALL * expected:
+        # NEV is a coarse, shared, noisy attribution: it grades only when the move vs trend is large
+        nev_big = excess is not None and abs(excess) >= NEV_SIGNIFICANT_USD
+        if (nev_big and expected is not None and expected > 0 and realized is not None
+                and realized < VALUE_SHORTFALL * expected):
             demerits += 1
             why.append(f"value {realized / expected:.0%} of expected")
+        elif nev_big and realized is not None and realized <= -NEV_SIGNIFICANT_USD:
+            demerits += 1
+            why.append(f"NEV share {realized:+,.0f} vs trend")
         asms = [a for a in assets if a["type"] == "assembly"]
         wrecks = [a for a in asms if a.get("status") == "wreck"]
         if wrecks:
@@ -693,13 +767,14 @@ class LearningLoop:
             why.append(f"{len(wrecks)}/{len(asms)} created assemblies wrecked")
         if explicit_fail:
             letter = "F"
-        elif unconfirmed or demerits >= 2:
-            letter = "C"
+        elif unconfirmed or demerits >= 2 or effect == "not_achieved":
+            letter = "C"   # an ok receipt whose intended effect never showed up is at most a C
         else:
             letter = "B" if demerits == 1 else "A"
 
         confirmed = n_actions - len(unconfirmed)
-        parts = [f"{confirmed}/{n_actions} actions receipted"]
+        parts = [f"{confirmed}/{n_actions} actions receipted",
+                 f"effect {effect}" + (f" ({'; '.join(effect_notes)[:160]})" if effect_notes else "")]
         if actual is not None:
             parts.append(f"cash {_usd(actual)} vs est {_usd(est)}"
                          + (f" ({actual / est:.2f}x)" if est > 0 else ""))
@@ -719,7 +794,113 @@ class LearningLoop:
                 "department": u["department"], "dispatch_tick": t0, "graded_tick": now, "kinds": kinds,
                 "est_cost": est, "actual_cost": actual, "expected_value": expected, "realized_value": realized,
                 "nev_delta": nev, "success": success, "cost_overrun": overrun, "failure_reasons": failures,
-                "assets": assets, "grade": letter, "note": note, "outbox_keys": out_keys, "receipts": claimed}
+                "assets": assets, "grade": letter, "effect": effect, "note": note, "outbox_keys": out_keys,
+                "receipts": claimed}
+
+    # ------------------------------------------------------------ effects
+    def _asm_series(self, aid: str, lo: int, hi: int) -> list[tuple[int, dict]]:
+        rows = self.conn.execute("SELECT tick, data FROM assembly_telemetry WHERE assembly_id=? AND tick BETWEEN ? "
+                                 "AND ? ORDER BY tick, seq", (aid, lo, hi)).fetchall()
+        return [(int(r["tick"]), _loads(r["data"], {}) or {}) for r in rows]
+
+    def _prev_duty(self, aid: str, t0: int, key: str) -> float:
+        """Last duty_cycle commanded for ``aid`` before this batch (sent outbox rows); 1.0 if none."""
+        prev, best = 1.0, None
+        for r in self.conn.execute("SELECT idempotency_key, created_tick, created_at, actions, status FROM outbox "
+                                   "WHERE created_tick <= ? AND actions LIKE ?", (t0, f"%{aid}%")).fetchall():
+            if r["idempotency_key"] == key or r["status"] not in SENT_OUTBOX:
+                continue
+            acts = _loads(r["actions"], [])
+            for a in acts if isinstance(acts, list) else []:
+                d = duty_of(a)
+                if d is not None and a.get("assembly_id") == aid:
+                    order = (int(r["created_tick"]), _f(r["created_at"]) or 0.0)
+                    if best is None or order >= best:
+                        best, prev = order, d
+        return prev
+
+    def _action_effect(self, a: dict, key: str, t0: int, t1: int, ok_receipts: list[dict],
+                       assets: list[dict]) -> Optional[tuple[str, str]]:
+        """(effect, detail) for the action kinds whose intended effect is observable; None otherwise."""
+        kind = a.get("kind")
+        aid = str(a.get("assembly_id") or "")
+        if kind == "set_policy":
+            duty = duty_of(a)
+            if duty is None or not aid:
+                return None
+            prev = self._prev_duty(aid, t0, key)
+            if duty >= prev - 1e-9:
+                return None  # not a cut: no thermal effect is expected
+            series = self._asm_series(aid, t0 - EFFECT_LOOKBACK_TICKS, t0 + EFFECT_TEMP_TICKS)
+            before = [_f(d.get("bus_temp_k")) for t, d in series if t <= t0]
+            after = [_f(d.get("bus_temp_k")) for t, d in series if t > t0]
+            before = [x for x in before if x is not None]
+            after = [x for x in after if x is not None]
+            if not before or not after:
+                return "unknown", f"{aid} duty {prev:g}->{duty:g}: no bus_temp_k around t{t0}"
+            b, lo = before[-1], min(after)
+            if b < THERMAL_EFFECT_MIN_K and lo > b - EFFECT_TEMP_DROP_K:
+                return "unknown", f"{aid} duty {prev:g}->{duty:g}: bus already cool ({b:.1f} K)"
+            detail = f"{aid} duty {prev:g}->{duty:g}: bus {b:.1f} K -> min {lo:.1f} K in {EFFECT_TEMP_TICKS} ticks"
+            return ("achieved", detail) if lo <= b - EFFECT_TEMP_DROP_K else ("not_achieved", "NOT " + detail)
+        if kind == "repair_assembly":
+            if not aid:
+                return None
+            for rc in ok_receipts:
+                s = (rc.get("summary") or "").lower()
+                if "repair" in s and aid.lower() in s and ("restored" in s or "repaired" in s):
+                    return "achieved", f"{aid} repair receipted: {s[:80]}"
+            series = self._asm_series(aid, t0 - EFFECT_LOOKBACK_TICKS, t1)
+            before = [_f(d.get("health")) for t, d in series if t <= t0]
+            after = [_f(d.get("health")) for t, d in series if t > t0]
+            before = [x for x in before if x is not None]
+            after = [x for x in after if x is not None]
+            if not before or not after:
+                return "unknown", f"{aid} repair: no health telemetry around t{t0}"
+            b, hi = before[-1], max(after)
+            detail = f"{aid} health {b:.2f} -> max {hi:.2f}"
+            return ("achieved", detail) if hi >= b + EFFECT_HEALTH_RISE else ("not_achieved", "NOT " + detail)
+        if kind == "deploy_kit":
+            kit = str(a.get("kit_id") or "")
+            new = [x for x in assets if x.get("type") == "assembly" and (not kit or x.get("from_kit") in (kit, None))]
+            if new:
+                return "achieved", f"{kit or 'kit'} -> {new[0]['id']}"
+            return "not_achieved", f"NOT {kit or 'kit'}: no deployed assembly within {self.maturity_ticks} ticks"
+        if kind == "launch_transit":
+            rows = self.conn.execute("SELECT tick, summary FROM action_receipts WHERE ok=1 AND tick BETWEEN ? AND ? "
+                                     "AND (LOWER(summary) LIKE '%orbit achieved%' OR LOWER(summary) LIKE '%arrived%')",
+                                     (t0, t1)).fetchall()
+            for r in rows:
+                s = (r["summary"] or "").lower()
+                ids = {x.lower() for x in _ID_RE.findall(s) if x.lower().startswith("asm-")}
+                if not ids or not aid or aid.lower() in ids:
+                    return "achieved", f"t{r['tick']}: {(r['summary'] or '')[:70]}"
+            if aid:
+                ev = self.conn.execute("SELECT tick, message FROM events WHERE tick BETWEEN ? AND ? AND "
+                                       "message LIKE ? AND LOWER(message) LIKE '%arrived%' LIMIT 1",
+                                       (t0, t1, f"%{aid}%")).fetchone()
+                if ev is not None:
+                    return "achieved", f"t{ev['tick']}: {(ev['message'] or '')[:70]}"
+            return "not_achieved", f"NOT {aid or 'launch'}: no ORBIT ACHIEVED / arrived within {self.maturity_ticks} ticks"
+        return None
+
+    def _unit_effect(self, to_check: list[tuple[dict, str]], t0: int, t1: int, ok_receipts: list[dict],
+                     assets: list[dict]) -> tuple[str, list[str]]:
+        """'not_achieved' if any checked action missed its effect, 'achieved' if some hit and none missed,
+        'unknown' when no action had an observable effect (or telemetry was missing)."""
+        results = []
+        for a, key in to_check:
+            try:
+                r = self._action_effect(a, key, t0, t1, ok_receipts, assets)
+            except Exception:
+                log.debug("effect check failed for %s", a.get("kind"), exc_info=True)
+                r = None
+            if r is not None:
+                results.append(r)
+        effs = {e for e, _ in results}
+        effect = "not_achieved" if "not_achieved" in effs else ("achieved" if "achieved" in effs else "unknown")
+        notes = [d for e, d in results if e == effect] if results else []
+        return effect, notes
 
     def _persist(self, g: dict) -> bool:
         cur = self.conn.execute(
@@ -745,7 +926,12 @@ class LearningLoop:
                 "expected_value": r["expected_value"], "realized_value": r["realized_value"],
                 "nev_delta": r["nev_delta"], "success": bool(r["success"]), "cost_overrun": bool(r["cost_overrun"]),
                 "failure_reasons": _loads(r["failure_reasons"], []), "assets": _loads(r["assets"], []),
-                "grade": r["grade"], "note": r["note"]}
+                "grade": r["grade"], "effect": self._effect_of(r["note"]), "note": r["note"]}
+
+    @staticmethod
+    def _effect_of(note: Any) -> str:
+        m = _EFFECT_RE.search(note or "")
+        return m.group(1) if m else "unknown"
 
     def outcomes(self, department: Optional[str] = None) -> list[dict]:
         if department is None:
@@ -830,7 +1016,8 @@ class LearningLoop:
     # ------------------------------------------------------------ lessons
     def _candidates(self, tick: Optional[int]) -> list[dict]:
         cands: list[dict] = []
-        for rule in (self._rule_asset_deaths, self._rule_repeated_failures, self._rule_cost_overruns,
+        for rule in (self._rule_asset_deaths, self._rule_repeated_failures, self._rule_rejections,
+                     self._rule_duty_conflicts, self._rule_refiles, self._rule_cost_overruns,
                      self._rule_scrubs, self._rule_low_trust):
             try:
                 cands.extend(rule(tick))
@@ -919,6 +1106,156 @@ class LearningLoop:
                     f"Fix that precondition before retrying; repeating it wastes actions.")
             out.append({"rule": "repeated_failure", "key": key, "text": text, "weight": len(rows), "priority": 1,
                         "core": ex, "evidence": f"[auto:{key}] action_receipts ok=0 ticks {a}-{b}, {len(rows)}x"})
+        return out
+
+    @staticmethod
+    def _cycle_tick(cycle_id: Any) -> Optional[int]:
+        m = _CYCLE_TICK_RE.search(str(cycle_id or ""))
+        return int(m.group(1)) if m else None
+
+    def _rejections(self) -> list[dict]:
+        """Every gate/safety rejection: rejected proposals (status_note) plus rejected decisions (verdict
+        reasons) that are not just the decision row of an already-counted rejected proposal."""
+        out: list[dict] = []
+        rejected_pids = set()
+        for r in self.conn.execute("SELECT id, cycle_id, department, title, status, status_note FROM agent_proposals "
+                                   "WHERE status IN ('gate_rejected', 'safety_rejected', 'rejected') "
+                                   "ORDER BY id").fetchall():
+            note = (r["status_note"] or "").strip()
+            if not note or note.startswith("dispatch="):
+                continue  # 'rejected' at dispatch over HTTP: graded as F, not a gate decision
+            rejected_pids.add(int(r["id"]))
+            out.append({"ref": f"P{r['id']}", "dept": r["department"], "tick": self._cycle_tick(r["cycle_id"]),
+                        "source": r["status"], "reason": note})
+        for r in self.conn.execute("SELECT id, cycle_id, tick, verdict, rationale, status FROM agent_decisions "
+                                   "WHERE status IN ('rejected_by_gate', 'rejected_by_safety') ORDER BY id").fetchall():
+            m = _APPROVED_RE.match(r["rationale"] or "")
+            if m and int(m.group(1)) in rejected_pids:
+                continue
+            v = _loads(r["verdict"], {})
+            reasons = v.get("reasons") if isinstance(v, dict) else None
+            for reason in (reasons if isinstance(reasons, list) else [])[:3]:
+                if reason:
+                    out.append({"ref": f"d{r['id']}", "dept": _dept_of(r["cycle_id"]), "tick": r["tick"],
+                                "source": r["status"], "reason": str(reason)})
+        return out
+
+    def _rule_rejections(self, tick: Optional[int]) -> list[dict]:
+        groups: dict[str, list[dict]] = {}
+        for x in self._rejections():
+            groups.setdefault(normalize_reason(x["reason"]), []).append(x)
+        out = []
+        for norm, xs in groups.items():
+            if len(xs) < REJECT_MIN:
+                continue
+            ticks = sorted(t for t in (x["tick"] for x in xs) if t is not None)
+            span = f" (ticks {ticks[0]}-{ticks[-1]})" if ticks else ""
+            depts = sorted({x["dept"] for x in xs if x["dept"]})
+            refs = ", ".join(x["ref"] for x in xs[:8]) + (" ..." if len(xs) > 8 else "")
+            ex = xs[-1]["reason"][:200]
+            low = norm.lower()
+            if "cap" in low and ("hour" in low or "cycle" in low or "day" in low):
+                fix = "Check remaining cap headroom before proposing: split the spend or wait for the cap window."
+            elif "duplicate" in low:
+                fix = "Check the outbox/recent proposals for an identical batch before filing."
+            elif "preflight" in low:
+                fix = "Satisfy the preflight condition (fuel, binding, weather) in the same or an earlier batch."
+            else:
+                fix = "Fix that precondition before filing again; the gate will keep refusing it."
+            key = f"reject:{hashlib.sha1(norm.encode()).hexdigest()[:10]}"
+            text = (f"{len(xs)} proposals/batches from {', '.join(depts) or '?'} were rejected for the same reason"
+                    f"{span}: \"{ex}\". {fix}")
+            out.append({"rule": "rejection", "key": key, "text": text, "weight": len(xs), "priority": 1,
+                        "core": ex, "evidence": f"[auto:{key}] agent_proposals/agent_decisions rejected "
+                                                f"{len(xs)}x{span}: {refs}"})
+        return out
+
+    def _duty_commands(self) -> dict[str, list[dict]]:
+        by: dict[str, list[dict]] = {}
+        rows = self.conn.execute("SELECT idempotency_key, created_tick, created_at, intent, actions, status FROM outbox "
+                                 "WHERE actions LIKE '%duty_cycle%' ORDER BY created_tick, created_at").fetchall()
+        for r in rows:
+            if r["status"] not in SENT_OUTBOX or r["created_tick"] is None:
+                continue
+            acts = _loads(r["actions"], [])
+            for a in acts if isinstance(acts, list) else []:
+                d = duty_of(a)
+                aid = a.get("assembly_id") if isinstance(a, dict) else None
+                if d is not None and aid:
+                    by.setdefault(str(aid), []).append({"tick": int(r["created_tick"]), "duty": d,
+                                                        "source": source_of(r["idempotency_key"], r["intent"] or "")})
+        return by
+
+    def _rule_duty_conflicts(self, tick: Optional[int]) -> list[dict]:
+        out = []
+        for aid, cmds in self._duty_commands().items():
+            flips, sources, flip_ticks = 0, set(), []
+            prev = prev_dir = None
+            for c in cmds:
+                if prev is not None and abs(c["duty"] - prev["duty"]) > 1e-9:
+                    d = 1 if c["duty"] > prev["duty"] else -1
+                    if prev_dir is not None and d != prev_dir and c["tick"] - prev["tick"] <= DUTY_FLIP_WINDOW:
+                        flips += 1
+                        sources.update((prev["source"], c["source"]))
+                        flip_ticks.append(c["tick"])
+                    prev_dir = d
+                prev = c  # a re-sent identical setting just moves the reference tick forward
+            if flips < DUTY_FLIP_MIN:
+                continue
+            lab = self.conn.execute("SELECT data FROM assembly_telemetry WHERE assembly_id=? ORDER BY tick DESC "
+                                    "LIMIT 1", (aid,)).fetchone()
+            label = (_loads(lab["data"], {}) or {}).get("label") if lab else None
+            seq = "->".join(f"{c['duty']:g}" for c in cmds[:14]) + ("..." if len(cmds) > 14 else "")
+            all_src = sorted({c["source"] for c in cmds})
+            key = f"dutyflip:{aid}"
+            text = (f"{label + ' (' + aid + ')' if label else aid} got {len(cmds)} set_policy duty_cycle commands "
+                    f"with {flips} direction reversals each within {DUTY_FLIP_WINDOW} ticks of the previous command "
+                    f"(ticks {cmds[0]['tick']}-{cmds[-1]['tick']}, duty {seq}) from {len(all_src)} sources "
+                    f"({', '.join(all_src)}). One controller per assembly: hold a duty setting at least "
+                    f"{EFFECT_TEMP_TICKS} ticks and read bus_temp_k before changing it again.")
+            out.append({"rule": "duty_conflict", "key": key, "text": text, "weight": flips, "priority": 1,
+                        "evidence": f"[auto:{key}] outbox set_policy {aid}: {flips} reversals at ticks "
+                                    + ", ".join(str(t) for t in flip_ticks[:10])
+                                    + f"; sources in reversals: {', '.join(sorted(sources))}"})
+        return out
+
+    def _rule_refiles(self, tick: Optional[int]) -> list[dict]:
+        clusters: list[dict] = []
+        for r in self.conn.execute("SELECT id, cycle_id, department, title, status, status_note FROM agent_proposals "
+                                   "ORDER BY id").fetchall():
+            norm = _norm_title(r["title"])
+            if not norm:
+                continue
+            for c in clusters:
+                short, long_ = sorted((c["norm"], norm), key=len)
+                same = (len(short) >= 20 and long_.startswith(short)) or \
+                    difflib.SequenceMatcher(None, c["norm"], norm).ratio() >= REFILE_SIMILARITY
+                if c["dept"] == r["department"] and same:
+                    c["rows"].append(r)
+                    break
+            else:
+                clusters.append({"norm": norm, "dept": r["department"], "rows": [r]})
+        out = []
+        for c in clusters:
+            rows = c["rows"]
+            if len(rows) < REFILE_MIN:
+                continue
+            refs = ", ".join(f"#{r['id']} {r['status']}" for r in rows[:8])
+            notes = [normalize_reason(r["status_note"]) for r in rows if r["status"].endswith("rejected")
+                     and r["status_note"]]
+            common = max(set(notes), key=notes.count) if notes else None
+            common_ex = next((r["status_note"] for r in rows if r["status_note"]
+                              and normalize_reason(r["status_note"]) == common), None) if common else None
+            ticks = [t for t in (self._cycle_tick(r["cycle_id"]) for r in rows) if t is not None]
+            span = f" (ticks {min(ticks)}-{max(ticks)})" if ticks else ""
+            key = f"refile:{hashlib.sha1((c['dept'] + c['norm']).encode()).hexdigest()[:10]}"
+            ex = str(rows[0]["title"])[:140]
+            text = (f"{c['dept']} filed the same proposal {len(rows)}x{span}: \"{ex}\" ({refs})"
+                    + (f"; most common rejection: \"{common_ex[:120]}\"" if common_ex else "")
+                    + ". Clear the blocker (or wait for it to clear) before re-filing; identical re-files waste "
+                      "cycles and gate reviews.")
+            out.append({"rule": "refile", "key": key, "text": text, "weight": len(rows), "priority": 2,
+                        "core": ex, "evidence": f"[auto:{key}] agent_proposals {', '.join('#' + str(r['id']) for r in rows[:10])}"})
         return out
 
     def _rule_cost_overruns(self, tick: Optional[int]) -> list[dict]:
