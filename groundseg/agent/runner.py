@@ -210,6 +210,11 @@ class OrgRunner:
 
     def extra_tools(self) -> List[Any]:
         tools: List[Any] = []
+        try:
+            from .supervisors import site_tools
+            tools += site_tools(self.state, self.launch, self.signals)
+        except Exception:
+            log.exception("site_report tool unavailable")
         pairs = [("signals", "signal_tools", self.signals), ("launch", "launch_tools", self.launch),
                  ("safety", "safety_tools", self.safety), ("strategy", "strategy_tools", self.strategist),
                  ("forecast", "forecast_tools", self.forecaster), ("learning", "learning_tools", self.learning),
@@ -525,7 +530,8 @@ class OrgRunner:
         """Spawn/retire field supervisors from live state (one per off-Earth node, one per flight)."""
         try:
             from .supervisors import build_supervisors
-            sups = build_supervisors((self.state.asset_latest() or {}).values())
+            home = self.launch.home_spaceport() if self.launch is not None else None
+            sups = build_supervisors((self.state.asset_latest() or {}).values(), home_node=home)
         except Exception:
             log.exception("supervisor build failed")
             return []

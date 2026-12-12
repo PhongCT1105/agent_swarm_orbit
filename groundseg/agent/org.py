@@ -100,7 +100,7 @@ LAUNCH = Department(
     owned_actions=frozenset({"build_assembly", "refuel_assembly", "launch_transit", "deploy_kit", "transfer_cargo",
                              "transfer_propellant", "earth_surface_transfer", "dock_assemblies",
                              "undock_assembly", "spot_trade"}),
-    read_tools=("preflight_checklist", "thermal_power_check", "project_economics", "milestone_status", "plan_launch", "launch_window", "launch_history", "get_state", "get_catalog", "get_receipts",
+    read_tools=("site_report", "preflight_checklist", "thermal_power_check", "project_economics", "milestone_status", "plan_launch", "launch_window", "launch_history", "get_state", "get_catalog", "get_receipts",
                 "get_events", "solve_azimuth", "plan_transfer", "get_action_schema", "get_market", "get_safety_status"),
     effort="medium", cadence_ticks=40, llm_cap_usd=18.0,
 )
@@ -116,7 +116,7 @@ OPS = Department(
            "(petty cash) instead of proposing them.",
     owned_actions=frozenset({"set_policy", "repair_assembly", "scrap_assembly", "repack_assembly",
                              "bind_site_autonomy", "cancel_queued_command", "transfer_power"}),
-    read_tools=("thermal_power_check", "nev_breakdown", "get_forecast", "get_signals", "get_safety_status", "get_state", "get_asset_history", "get_events", "get_receipts",
+    read_tools=("site_report", "thermal_power_check", "nev_breakdown", "get_forecast", "get_signals", "get_safety_status", "get_state", "get_asset_history", "get_events", "get_receipts",
                 "get_catalog", "economics"),
     effort="medium", cadence_ticks=20, petty_cash_per_cycle=50_000.0, llm_cap_usd=25.0, wake_on_alert=True,
 )
@@ -171,7 +171,7 @@ DEPARTMENTS: List[Department] = [MARKET, ENGINEERING, LAUNCH, OPS, TREASURY, BIZ
 BY_KEY: Dict[str, Department] = {d.key: d for d in DEPARTMENTS}
 
 CEO_LLM_CAP_USD = TOTAL_LLM_CAP_USD - sum(d.llm_cap_usd for d in DEPARTMENTS)   # 35.0
-CEO_READ_TOOLS = ("preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
+CEO_READ_TOOLS = ("site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
                   "get_state", "get_market", "get_leaderboard", "get_asset_history", "economics", "get_receipts",
                   "launch_history")
 

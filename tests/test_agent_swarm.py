@@ -413,3 +413,29 @@ class TestSupervisors(unittest.TestCase):
             self.assertEqual(disp.calls[0][2][0]["assembly_id"], "asm-1")
             self.assertTrue(any("asm-1 health" in m["body"] for m in mem.messages_for("ops")))
             self.assertNotIn(sup.key, org._core_keys())
+
+
+class TestSiteManagers(unittest.TestCase):
+    def test_spaceport_manager_and_local_first(self):
+        from groundseg.agent.supervisors import build_supervisors
+        assets = [{"assembly_id": "asm-3", "label": "lv", "node_id": "earth_wallops", "health": 1.0},
+                  {"assembly_id": "asm-1", "label": "sat", "node_id": "leo_return", "health": 0.9}]
+        sups = build_supervisors(assets, home_node="earth_wallops")
+        self.assertIn("sup:earth_wallops", sups)
+        self.assertEqual(sups["sup:earth_wallops"].scope_assets, frozenset({"asm-3"}))
+        self.assertIn("CONTROL LOCALLY FIRST", sups["sup:leo_return"].mission)
+        self.assertIn("site_report", sups["sup:leo_return"].read_tools)
+
+    def test_site_report_never_raises(self):
+        from groundseg.agent.supervisors import site_tools
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "t.sqlite3")
+            st = SimpleNamespace(store=store, tick=lambda: 10, pulse=lambda: {"cash": 5.0},
+                                 asset_latest=lambda: {"asm-1": {"assembly_id": "asm-1", "node_id": "leo_return",
+                                                                  "health": 0.9}},
+                                 catalog=lambda: {}, receipts=lambda s, limit=50: [])
+            tool = site_tools(st)[0]
+            out = tool.handler({"node": "leo_return"})
+            self.assertEqual(out["assets"][0]["assembly_id"], "asm-1")
+            self.assertEqual(out["money"]["cash"], 5.0)
+            self.assertIn("error", tool.handler({}))
