@@ -497,3 +497,22 @@ class TestThermalReflexNeverRaises(unittest.TestCase):
             r.memory = SimpleNamespace(record_decision=lambda *a, **k: None)
             out = r._reflex(5)
             self.assertEqual([a["assembly_id"] for a in out], ["asm-2"])   # asm-1 already at 0.3 < 0.5
+
+
+class TestDutyRaiseOwnership(unittest.TestCase):
+    def test_only_ops_may_raise_recent_cut(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raise_act = [{"kind": "set_policy", "assembly_id": "asm-1", "duty_cycle": 0.5}]
+            scripts = {"YOUR DEPARTMENT: Orbit Supervisor leo_return": [
+                msg(tool_use("execute_routine", {"actions": raise_act, "rationale": "r"}, 0)),
+                msg(tool_use("finish", {"report": "ok"}, 1))]}
+            org, mem, disp, client, store = make_org(tmp, scripts)
+            store.conn.execute("INSERT INTO outbox(idempotency_key, created_tick, intent, actions, status, created_at) "
+                               "VALUES ('k1', 695, 'cut', ?, 'queued', 0)",
+                               (json.dumps([{"kind": "set_policy", "assembly_id": "asm-1", "duty_cycle": 0.3}]),))
+            from groundseg.agent.supervisors import node_supervisor
+            sup = node_supervisor("leo_return", [{"assembly_id": "asm-1", "label": "sat"}])
+            org.departments[sup.key] = sup
+            org.run_cycle(700, "cadence", [sup.key], run_ceo=False)
+            self.assertEqual(disp.calls, [])                       # raise refused for a non-owner
+            self.assertIsNone(org._recent_lower_duty("asm-1", 0.2, 700))   # a further cut is always allowed

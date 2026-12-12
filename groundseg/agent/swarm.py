@@ -251,6 +251,14 @@ class Organization:
                               if str(a.get("assembly_id")) not in d.scope_assets})
                 if out:
                     return f"{d.name} may only act on {sorted(d.scope_assets)}; not {out}"
+            if d.key != "ops":
+                for a in actions:
+                    if a.get("kind") == "set_policy" and a.get("duty_cycle") is not None:
+                        cut = self._recent_lower_duty(str(a.get("assembly_id")), float(a["duty_cycle"]), tick)
+                        if cut is not None:
+                            return (f"duty_cycle {a['duty_cycle']} on {a.get('assembly_id')} would RAISE a cut to {cut} made "
+                                    "in the last 20 ticks; only Fleet Operations (thermal owner) may raise it. Memo 'ops' "
+                                    "with your reason instead.")
             return None
 
         def submit_proposal(inp):
@@ -402,6 +410,26 @@ class Organization:
 
     def _budgets(self) -> Dict[str, float]:
         return {k: self.memory.department_budget(k) for k in self._core_keys()}
+
+    def _recent_lower_duty(self, aid: str, duty: float, tick: Optional[int]) -> Optional[float]:
+        """The most recent duty cut on `aid` within 20 ticks if `duty` would raise it, else None."""
+        if tick is None:
+            return None
+        try:
+            rows = self.memory.store.conn.execute(
+                "SELECT actions FROM outbox WHERE created_tick >= ? AND actions LIKE ? ORDER BY rowid DESC LIMIT 20",
+                (tick - 20, f"%{aid}%")).fetchall()
+        except Exception:
+            return None
+        for r in rows:
+            try:
+                for a in json.loads(r["actions"]):
+                    if a.get("kind") == "set_policy" and a.get("assembly_id") == aid and a.get("duty_cycle") is not None:
+                        last = float(a["duty_cycle"])
+                        return last if duty > last else None
+            except Exception:
+                continue
+        return None
 
     def _core_keys(self) -> List[str]:
         """Capital-holding departments (field supervisors hold no budget)."""
