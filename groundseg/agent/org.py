@@ -51,7 +51,7 @@ MARKET = Department(
            "adds. Leaderboard shows rivals' NEV and off-Earth value; infer their strategies. Flag saturated sectors "
            "(saturation_ratio>1) and open niches. You own no spending actions: you write memos.",
     owned_actions=frozenset(),
-    read_tools=("estimate_beamed_revenue", "project_economics", "milestone_status", "get_forecast", "forecast_accuracy", "get_signals", "get_state", "get_market", "get_leaderboard", "get_rfps", "get_listings", "get_comms",
+    read_tools=("market_playbooks", "estimate_beamed_revenue", "project_economics", "milestone_status", "get_forecast", "forecast_accuracy", "get_signals", "get_state", "get_market", "get_leaderboard", "get_rfps", "get_listings", "get_comms",
                 "get_contracts", "get_catalog", "economics", "match_phase"),
     effort="low", cadence_ticks=20, llm_cap_usd=12.0,
 )
@@ -131,7 +131,7 @@ TREASURY = Department(
            "0.85 on Earth, 0.08 on surfaces.",
     owned_actions=frozenset({"post_market_order", "cancel_market_order", "repay_credit", "spot_trade",
                              "draw_credit"}),  # draw_credit stays blocked by the policy gate
-    read_tools=("nev_breakdown", "financing_options", "project_economics", "get_track_record", "budget_advice", "department_scorecard", "match_phase", "get_forecast", "get_safety_status", "get_state", "get_market",
+    read_tools=("market_playbooks", "nev_breakdown", "financing_options", "project_economics", "get_track_record", "budget_advice", "department_scorecard", "match_phase", "get_forecast", "get_safety_status", "get_state", "get_market",
                 "get_leaderboard", "get_receipts", "economics"),
     effort="low", cadence_ticks=40, petty_cash_per_cycle=20_000.0, llm_cap_usd=10.0,
 )
@@ -149,7 +149,7 @@ BIZDEV = Department(
                              "claim_consortium_leg", "set_utility_tariff", "set_earth_pad_tariff", "build_earth_pad",
                              "send_comms", "set_trusted_peers", "set_peering_policy", "subscribe_power_grid",
                              "buy_depot_fuel", "commission_shipyard_build"}),
-    read_tools=("read_inbox", "deal_opportunities", "project_economics", "get_forecast", "get_signals", "get_state", "get_rfps", "get_listings", "get_contracts", "get_comms", "get_market",
+    read_tools=("market_playbooks", "read_inbox", "deal_opportunities", "project_economics", "get_forecast", "get_signals", "get_state", "get_rfps", "get_listings", "get_contracts", "get_comms", "get_market",
                 "get_leaderboard", "economics", "launch_history"),
     effort="medium", cadence_ticks=40, llm_cap_usd=15.0,
 )
@@ -162,14 +162,17 @@ EXPLORATION = Department(
            "$265k failed launch is worth it. scan_surface_swathe maps ore grades for mining plans. Prefer "
            "questions whose answer changes a capex decision.",
     owned_actions=frozenset({"scan_surface_swathe", "fire_mass_driver"}),
-    read_tools=("milestone_status", "get_signals", "launch_history", "get_state", "get_catalog", "get_asset_history", "read_docs", "economics",
+    read_tools=("market_playbooks", "milestone_status", "get_signals", "launch_history", "get_state", "get_catalog", "get_asset_history", "read_docs", "economics",
                 "plan_transfer", "match_phase"),
     effort="medium", cadence_ticks=60, llm_cap_usd=13.0,
 )
 
 REVIEW = Department(
     key="review", name="Strategy Review (Chief of Staff)",
-    mission="Keep the company's strategy current from its own evidence. Every run: call ops_review, read the worst "
+    mission="Keep the company's strategy current from its own evidence. Every run: call market_playbooks first; "
+            "if the market moved (a sector CROWDING or SATURATED, another UNSUPPLIED) or the MARKET SIGNAL line ranks a "
+            "different playbook first, adopt the right one with set_active_playbook (combine with '+') and re-aim the "
+            "standing priorities at it. Then call ops_review, read the worst "
             "findings (fast or accelerating wear, scarce repair inputs, controllers fighting over one asset, recurring "
             "failed actions, idle hardware, falling income, scale-up economics), then (1) rewrite the STANDING "
             "PRIORITIES with set_standing_priorities: 3-6 short imperative lines, most valuable first, each naming the "
@@ -189,7 +192,7 @@ REVIEW = Department(
            "value) has no supplier yet but is unproven: test one small batch before committing. Inter-team market is "
            "thin (5 of 74 teams ever completed a contract); do not count on selling services.",
     owned_actions=frozenset(),
-    read_tools=("ops_review", "set_standing_priorities", "get_standing_priorities", "repair_plan", "site_report",
+    read_tools=("market_playbooks", "set_active_playbook", "ops_review", "set_standing_priorities", "get_standing_priorities", "repair_plan", "site_report",
                 "pending_handoffs", "estimate_beamed_revenue", "project_economics", "nev_breakdown",
                 "milestone_status", "get_signals", "get_receipts", "match_phase", "get_track_record"),
     effort="medium", cadence_ticks=50, llm_cap_usd=12.0,
@@ -199,7 +202,7 @@ DEPARTMENTS: List[Department] = [MARKET, ENGINEERING, LAUNCH, OPS, TREASURY, BIZ
 BY_KEY: Dict[str, Department] = {d.key: d for d in DEPARTMENTS}
 
 CEO_LLM_CAP_USD = TOTAL_LLM_CAP_USD - sum(d.llm_cap_usd for d in DEPARTMENTS)   # 35.0
-CEO_READ_TOOLS = ("get_standing_priorities", "set_standing_priorities", "ops_review", "pending_handoffs", "repair_plan", "read_inbox", "site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
+CEO_READ_TOOLS = ("market_playbooks", "set_active_playbook", "get_standing_priorities", "set_standing_priorities", "ops_review", "pending_handoffs", "repair_plan", "read_inbox", "site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
                   "get_state", "get_market", "get_leaderboard", "get_asset_history", "economics", "get_receipts",
                   "launch_history")
 

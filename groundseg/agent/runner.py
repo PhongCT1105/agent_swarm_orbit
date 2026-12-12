@@ -228,6 +228,11 @@ class OrgRunner:
     def extra_tools(self) -> List[Any]:
         tools: List[Any] = []
         try:
+            from .playbooks import playbook_tools
+            tools += playbook_tools(self)
+        except Exception:
+            log.exception("playbook tools unavailable")
+        try:
             from .review import review_tools
             tools += review_tools(self)
         except Exception:
@@ -297,6 +302,13 @@ class OrgRunner:
                         "purchase; off-Earth unpowered infra 0.88x x health; launch propellant and expended stages are sunk.")
         except Exception:
             log.exception("nev split failed")
+        try:
+            from .playbooks import playbook_text
+            pb = playbook_text(self.store)
+            if pb:
+                parts.insert(1, pb)
+        except Exception:
+            log.exception("playbook line failed")
         try:
             from .review import priorities_text
             pt = priorities_text(self.store)
@@ -703,8 +715,20 @@ class OrgRunner:
                 reasons.append("ready_launch")
         except Exception:
             pass
+        shift = None
+        if tick % 10 == 0:
+            try:
+                from .playbooks import check_shift
+                shift = check_shift(self.store, self.state, tick)
+                if shift:
+                    reasons.append(f"alert:playbook_shift:{shift}")
+                    log.info("market shift: top playbook is now %s", shift)
+            except Exception:
+                log.exception("playbook shift check failed")
         alert = any(r.startswith("alert:") or r.startswith("watch:") for r in reasons)
         due = due_departments(tick, self.last_run, alert)
+        if shift and "review" not in due:
+            due.append("review")
         if reasons and not due:
             due = ["ops", "market"]
         if wake_launch and "launch" not in due:
