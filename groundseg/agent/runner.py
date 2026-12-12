@@ -79,7 +79,8 @@ def _is_drain(a: dict) -> bool:
 
 def _clamp_drain(a: dict, assemblies: dict) -> dict:
     """A drain planned ticks ago goes stale as a faulted cryo tank boils off ("cannot offload more propellant
-    than currently onboard"): cap each negative amount at 98% of what is onboard now."""
+    than currently onboard"): cap each negative amount at exactly what is onboard now, so draining everything
+    (needed before a repack) still empties the tank."""
     if not _is_drain(a):
         return a
     asm = assemblies.get(a.get("assembly_id")) if isinstance(assemblies, dict) else None
@@ -91,8 +92,7 @@ def _clamp_drain(a: dict, assemblies: dict) -> dict:
             name = k[: -len("_tonnes")]
             have = asm.get(f"fuel_{name}_t", asm.get("fuel_xenon_t") if name in ("xe", "xenon") else None)
             if isinstance(have, (int, float)):
-                cap = math.floor(max(0.0, have) * 0.98 * 1000) / 1000
-                out[k] = -min(-v, cap)
+                out[k] = -min(-v, max(0.0, float(have)))
     return out
 
 

@@ -543,6 +543,6 @@ class TestClampDrain(unittest.TestCase):
         asms = {"asm-1": {"fuel_lox_t": 8.62, "fuel_lh2_t": 0.2036}}
         out = _clamp_drain({"kind": "refuel_assembly", "assembly_id": "asm-1", "lox_tonnes": -7.8, "lh2_tonnes": -0.35}, asms)
         self.assertEqual(out["lox_tonnes"], -7.8)
-        self.assertEqual(out["lh2_tonnes"], -0.199)
+        self.assertEqual(out["lh2_tonnes"], -0.2036)
         buy = {"kind": "refuel_assembly", "assembly_id": "asm-1", "lox_tonnes": 5.0}
         self.assertEqual(_clamp_drain(buy, asms), buy)
