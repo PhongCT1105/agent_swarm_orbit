@@ -131,14 +131,15 @@ TREASURY = Department(
            "0.85 on Earth, 0.08 on surfaces.",
     owned_actions=frozenset({"post_market_order", "cancel_market_order", "repay_credit", "spot_trade",
                              "draw_credit"}),  # draw_credit stays blocked by the policy gate
-    read_tools=("market_playbooks", "nev_breakdown", "financing_options", "project_economics", "get_track_record", "budget_advice", "department_scorecard", "match_phase", "get_forecast", "get_safety_status", "get_state", "get_market",
+    read_tools=("revenue_opportunities", "market_playbooks", "nev_breakdown", "financing_options", "project_economics", "get_track_record", "budget_advice", "department_scorecard", "match_phase", "get_forecast", "get_safety_status", "get_state", "get_market",
                 "get_leaderboard", "get_receipts", "economics"),
     effort="low", cadence_ticks=40, petty_cash_per_cycle=20_000.0, llm_cap_usd=10.0,
 )
 
 BIZDEV = Department(
     key="bizdev", name="Business Development",
-    mission="Earn money from other companies: bid on RFPs, sell services (launch rideshare, pad access, power, "
+    mission="First call revenue_opportunities: publish utility tariffs on every asset rivals can pay for (our shipyard first, priced just under rival tariffs), keep sell orders for true surplus, bid open RFPs. " 
+            "Earn money from other companies: bid on RFPs, sell services (launch rideshare, pad access, power, "
             "haulage, software licences), negotiate P2P contracts and consortia, set tariffs.",
     skills="RFP bids are sealed reverse auctions (35-100% of ceiling) with a 10% performance bond; defaulting "
            "costs. Our home pad (see digest) can be opened to other teams with set_earth_pad_tariff. Service listings: haulage, "
@@ -149,7 +150,7 @@ BIZDEV = Department(
                              "claim_consortium_leg", "set_utility_tariff", "set_earth_pad_tariff", "build_earth_pad",
                              "send_comms", "set_trusted_peers", "set_peering_policy", "subscribe_power_grid",
                              "buy_depot_fuel", "commission_shipyard_build"}),
-    read_tools=("market_playbooks", "read_inbox", "deal_opportunities", "project_economics", "get_forecast", "get_signals", "get_state", "get_rfps", "get_listings", "get_contracts", "get_comms", "get_market",
+    read_tools=("revenue_opportunities", "market_playbooks", "read_inbox", "deal_opportunities", "project_economics", "get_forecast", "get_signals", "get_state", "get_rfps", "get_listings", "get_contracts", "get_comms", "get_market",
                 "get_leaderboard", "economics", "launch_history"),
     effort="medium", cadence_ticks=40, llm_cap_usd=15.0,
 )
@@ -192,7 +193,7 @@ REVIEW = Department(
            "value) has no supplier yet but is unproven: test one small batch before committing. Inter-team market is "
            "thin (5 of 74 teams ever completed a contract); do not count on selling services.",
     owned_actions=frozenset(),
-    read_tools=("market_playbooks", "set_active_playbook", "ops_review", "set_standing_priorities", "get_standing_priorities", "repair_plan", "site_report",
+    read_tools=("revenue_opportunities", "market_playbooks", "set_active_playbook", "ops_review", "set_standing_priorities", "get_standing_priorities", "repair_plan", "site_report",
                 "pending_handoffs", "estimate_beamed_revenue", "project_economics", "nev_breakdown",
                 "milestone_status", "get_signals", "get_receipts", "match_phase", "get_track_record"),
     effort="medium", cadence_ticks=50, llm_cap_usd=12.0,
@@ -202,7 +203,7 @@ DEPARTMENTS: List[Department] = [MARKET, ENGINEERING, LAUNCH, OPS, TREASURY, BIZ
 BY_KEY: Dict[str, Department] = {d.key: d for d in DEPARTMENTS}
 
 CEO_LLM_CAP_USD = TOTAL_LLM_CAP_USD - sum(d.llm_cap_usd for d in DEPARTMENTS)   # 35.0
-CEO_READ_TOOLS = ("market_playbooks", "set_active_playbook", "get_standing_priorities", "set_standing_priorities", "ops_review", "pending_handoffs", "repair_plan", "read_inbox", "site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
+CEO_READ_TOOLS = ("revenue_opportunities", "market_playbooks", "set_active_playbook", "get_standing_priorities", "set_standing_priorities", "ops_review", "pending_handoffs", "repair_plan", "read_inbox", "site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
                   "get_state", "get_market", "get_leaderboard", "get_asset_history", "economics", "get_receipts",
                   "launch_history")
 

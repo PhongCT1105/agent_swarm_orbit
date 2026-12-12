@@ -228,6 +228,11 @@ class OrgRunner:
     def extra_tools(self) -> List[Any]:
         tools: List[Any] = []
         try:
+            from .revenue import revenue_tools
+            tools += revenue_tools(self)
+        except Exception:
+            log.exception("revenue tools unavailable")
+        try:
             from .playbooks import playbook_tools
             tools += playbook_tools(self)
         except Exception:
@@ -316,6 +321,13 @@ class OrgRunner:
                 parts.insert(1, pt)
         except Exception:
             log.exception("priorities line failed")
+        try:
+            from .revenue import revenue_text
+            rv = revenue_text(self.store, self.state)
+            if rv:
+                parts.append(rv)
+        except Exception:
+            log.exception("revenue line failed")
         try:
             m = self._money_text()
             if m:
