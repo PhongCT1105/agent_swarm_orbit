@@ -702,6 +702,16 @@ class OrgRunner:
             out["autopilot_actions"] = self._autopilot(tick)
         except Exception:
             log.exception("autopilot failed")
+        if tick - getattr(self, "_last_shift_check", -10**9) >= 10:
+            self._last_shift_check = tick
+            try:
+                from .playbooks import check_shift
+                shift = check_shift(self.store, self.state, tick)
+                if shift:
+                    self._pending_shift = shift
+                    log.info("market shift: top playbook is now %s", shift)
+            except Exception:
+                log.exception("playbook shift check failed")
         if self._cycle_running():  # meetings run in the background; reflexes/autopilot keep going every tick
             self._pending_reasons = (getattr(self, "_pending_reasons", []) + self._triggers(tick))[-20:]
             self.last_tick = tick
@@ -715,16 +725,10 @@ class OrgRunner:
                 reasons.append("ready_launch")
         except Exception:
             pass
-        shift = None
-        if tick % 10 == 0:
-            try:
-                from .playbooks import check_shift
-                shift = check_shift(self.store, self.state, tick)
-                if shift:
-                    reasons.append(f"alert:playbook_shift:{shift}")
-                    log.info("market shift: top playbook is now %s", shift)
-            except Exception:
-                log.exception("playbook shift check failed")
+        shift = getattr(self, "_pending_shift", None)
+        self._pending_shift = None
+        if shift:
+            reasons.append(f"alert:playbook_shift:{shift}")
         alert = any(r.startswith("alert:") or r.startswith("watch:") for r in reasons)
         due = due_departments(tick, self.last_run, alert)
         if shift and "review" not in due:
