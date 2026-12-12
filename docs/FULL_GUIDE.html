@@ -1,0 +1,1143 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Space Race | Full English Technical Guide</title><style>body{font:16px/1.65 system-ui,sans-serif;color:#172334;background:#eef2f5;margin:0}main{max-width:1000px;margin:0 auto;background:white;padding:48px 60px}h1{color:#153653;font-size:2rem;line-height:1.25;margin-top:2.2rem}h2{font-size:1.4rem;color:#24526c;margin-top:2rem}h3{font-size:1.1rem;color:#273f50}a{color:#176b86;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:.94rem;margin:1rem 0}th,td{text-align:left;border-bottom:1px solid #d6dfe6;padding:9px 11px;vertical-align:top}th{background:#e7f0f4}tr:nth-child(even){background:#f7f9fa}code{font-size:.9em;background:#edf2f5;padding:2px 4px;overflow-wrap:anywhere}pre{background:#142b3b;color:#e8f2f7;border-radius:8px;padding:16px;overflow:auto}pre code{background:none;padding:0}hr{border:0;border-top:2px solid #dce6eb;margin:2.5rem 0}blockquote{border-left:4px solid #36758c;padding-left:16px;margin-left:0} @media(max-width:700px){main{padding:24px 16px}table{font-size:.8rem}th,td{padding:6px}} @media print{body{background:white}main{padding:0}h1,h2,h3{break-after:avoid}tr{break-inside:avoid}pre{white-space:pre-wrap}}</style><main><h1>Space Race — Full English Technical Guide</h1>
+<p>Independent research and strategy playbook | December 12, 2026</p>
+<p>This guide reconstructs the earlier English analysis. It is not the official SDK or a verbatim website archive. See the source index and verify live parameters before execution.</p>
+<h2>Contents</h2>
+<ul>
+<li><ol>
+<li>Event and simulation overview</li>
+</ol>
+</li>
+<li><ol start="2">
+<li>Scoring, business models and market economics</li>
+</ol>
+</li>
+<li><ol start="3">
+<li>Autonomous swarm architecture</li>
+</ol>
+</li>
+<li><ol start="4">
+<li>Physics, spacecraft and qualification</li>
+</ol>
+</li>
+<li><ol start="5">
+<li>API, action families and data engineering</li>
+</ol>
+</li>
+<li><ol start="6">
+<li>Official quickstart and reference implementations</li>
+</ol>
+</li>
+<li><ol start="7">
+<li>ATLAS: proposed competitive strategy</li>
+</ol>
+</li>
+<li><ol start="8">
+<li>Team execution, presentation and missing information</li>
+</ol>
+</li>
+</ul>
+<hr />
+<h1>1. Event and simulation overview</h1>
+<p>The Systems of Intelligence / Swarm Engineering Hackathon is a one-day event at Microsoft Silicon Valley in Mountain View, California, co-hosted with Durable Intelligence and Anthropic. The challenge, Autonomous Space Program, uses a shared world called Space Race. The objective is to build an autonomous swarm that designs systems and operates a space enterprise, reaching meaningful milestones such as orbit, escape, safe return and sustained industry. The event page describes the winner as the swarm that gets furthest; detailed overall judging weights remain unconfirmed.</p>
+<p>Think of the competition as Kerbal Space Program (flight and orbital mechanics), Factorio (industrial production), EVE Online (competitive economy) and autonomous agent infrastructure combined. These are explanatory analogies, not official descriptions.</p>
+<h2>Event logistics</h2>
+<table>
+<thead>
+<tr>
+  <th>Item</th>
+  <th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Date</td>
+  <td>Saturday, December 12, 2026</td>
+</tr>
+<tr>
+  <td>Venue</td>
+  <td>Microsoft Silicon Valley, 1045 La Avenida St, Mountain View, CA</td>
+</tr>
+<tr>
+  <td>Attendance</td>
+  <td>Up to 200 builders, teams of up to five</td>
+</tr>
+<tr>
+  <td>Build window</td>
+  <td>10:30 AM–3:00 PM PST (4.5 hours)</td>
+</tr>
+<tr>
+  <td>Finalists</td>
+  <td>Six teams; live demonstration and casted broadcast</td>
+</tr>
+<tr>
+  <td>Credits</td>
+  <td>$500 Anthropic, $500 Durable Intelligence, $200 Azure per team</td>
+</tr>
+<tr>
+  <td>Credentials</td>
+  <td>Event Discord: match server URL, enrollment passcode, team token and credits</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+  <th>PST</th>
+  <th>Activity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>9:30 AM</td>
+  <td>Check-in and team formation</td>
+</tr>
+<tr>
+  <td>10:00 AM</td>
+  <td>Kickoff</td>
+</tr>
+<tr>
+  <td>10:30 AM</td>
+  <td>Build and match start</td>
+</tr>
+<tr>
+  <td>12:30 PM</td>
+  <td>Lunch</td>
+</tr>
+<tr>
+  <td>3:00 PM</td>
+  <td>Submission closes; floor judging</td>
+</tr>
+<tr>
+  <td>3:30 PM</td>
+  <td>Refreshments and finalist selection</td>
+</tr>
+<tr>
+  <td>4:00 PM</td>
+  <td>Partner talks</td>
+</tr>
+<tr>
+  <td>4:30 PM</td>
+  <td>Finalist demonstrations</td>
+</tr>
+<tr>
+  <td>5:00 PM</td>
+  <td>Investor panel</td>
+</tr>
+<tr>
+  <td>5:15 PM</td>
+  <td>Awards</td>
+</tr>
+<tr>
+  <td>5:30 PM</td>
+  <td>Networking</td>
+</tr>
+</tbody>
+</table>
+<h2>Starting resources and time</h2>
+<table>
+<thead>
+<tr>
+  <th>Parameter</th>
+  <th>Initial value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cash</td>
+  <td>$4 million simulated USD</td>
+</tr>
+<tr>
+  <td>Credit line</td>
+  <td>$1 million; $2.5 million after first Earth orbit</td>
+</tr>
+<tr>
+  <td>Home infrastructure</td>
+  <td>One pad and 150 Mbps dish, one of 50 spaceports</td>
+</tr>
+<tr>
+  <td>Starter craft</td>
+  <td>Starter Lifter Mk-I, dry tanks and blank flight VM</td>
+</tr>
+<tr>
+  <td>Nominal LEO payload class</td>
+  <td>13.5 tonnes</td>
+</tr>
+<tr>
+  <td>Clock</td>
+  <td>1 tick per real second at normal speed; 8.64 simulated hours per tick</td>
+</tr>
+<tr>
+  <td>Stream history</td>
+  <td>16 ticks retained server-side</td>
+</tr>
+<tr>
+  <td>Interface</td>
+  <td>REST actions plus WebSocket telemetry</td>
+</tr>
+<tr>
+  <td>Published API surface</td>
+  <td>48 action types, 22 REST endpoints</td>
+</tr>
+</tbody>
+</table>
+<p>At 1×, a minute equals 21.6 simulated days; one hour equals 1,296 days (approximately 3.55 years); 4.5 hours equals 5,832 days (approximately 16 years). The last calculation assumes continuous clock operation. Check live event phase before using any remaining-time estimate. The development window is not necessarily the final scoring horizon.</p>
+<p>All teams share the same world and compete for demand and resources. Earth is the main external supplier and buyer; off-Earth commercial infrastructure is player-created. Teams can specialize, trade and collaborate rather than individually building every capability.</p>
+<p>Sources: <a href="https://mntnview-hack.durableintel.com/">Event portal</a>, <a href="https://mntnview-hack.durableintel.com/sim">Simulation overview</a>, <a href="https://mntnview-hack.durableintel.com/quickstart">Quickstart</a>.</p>
+<hr />
+<h1>2. Scoring, business models and market economics</h1>
+<h2>Net Economic Value (NEV)</h2>
+<p>The earlier technical research identified NEV as an in-game measure of company value, comprising cash, escrow, appraised infrastructure, spacecraft, reusable boosters, secondary pads and inventory, less debt. Operational off-Earth infrastructure reportedly receives a 1.10× appraisal factor, and infrastructure at or below 5% health a 0.05× factor. Verify the precise appraisal rules in the physics specification and live server. NEV is an important economic objective, but the official event emphasizes exploration and autonomy too. Do not assume NEV alone determines the winner.</p>
+<p>Illustrative comparison (millions of simulated dollars):</p>
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th style="text-align:right">Deep-space explorer</th>
+  <th style="text-align:right">Orbital industry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cash</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">6</td>
+</tr>
+<tr>
+  <td>Infrastructure</td>
+  <td style="text-align:right">1.5</td>
+  <td style="text-align:right">4</td>
+</tr>
+<tr>
+  <td>Fleet</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">2</td>
+</tr>
+<tr>
+  <td>Debt</td>
+  <td style="text-align:right">-1</td>
+  <td style="text-align:right">-0.5</td>
+</tr>
+<tr>
+  <td>Simplified NEV</td>
+  <td style="text-align:right">3.5</td>
+  <td style="text-align:right">11.5</td>
+</tr>
+</tbody>
+</table>
+<p>This is a hypothetical simplified appraisal, not actual standings. The point is to turn mission achievements into valuable sustainable operations rather than spending all capital on exploration.</p>
+<h2>Earth export markets</h2>
+<p>The following nominal values were identified in the earlier research. Check live catalog, demand and settlement rules before making investment decisions.</p>
+<table>
+<thead>
+<tr>
+  <th>Market</th>
+  <th style="text-align:right">Base price</th>
+  <th style="text-align:right">Initial demand-capacity parameter reported earlier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Beamed solar power</td>
+  <td style="text-align:right">$480/MWh</td>
+  <td style="text-align:right">115</td>
+</tr>
+<tr>
+  <td>Orbital compute</td>
+  <td style="text-align:right">$620/PFLOP-tick</td>
+  <td style="text-align:right">90</td>
+</tr>
+<tr>
+  <td>Zero-gravity manufacturing (ZBLAN)</td>
+  <td style="text-align:right">$175,000/t</td>
+  <td style="text-align:right">62</td>
+</tr>
+<tr>
+  <td>Returned platinum-group metals</td>
+  <td style="text-align:right">$105,000/t</td>
+  <td style="text-align:right">135</td>
+</tr>
+</tbody>
+</table>
+<h3>Orbital computing</h3>
+<p>A nominal compute module was reported to produce 4.5 PFLOPs with 180 kW power demand. At the base price, 4.5 × $620 = $2,790 per productive tick before constraints. Four modules need 720 kW at nominal operation and produce up to $11,160/tick at base price. They also require sufficient electrical generation, storage, thermal rejection, connectivity, health and deployment capability.</p>
+<p>An illustrative forecast for four modules operating 5,000 productive ticks at 65% utilization and 30% price reduction:</p>
+<ul>
+<li>Gross revenue per tick = 4 × 4.5 × 620 × 0.65 × 0.70 = $5,077.80.</li>
+<li>Gross revenue over 5,000 ticks = $25,389,000.</li>
+<li>Assuming an entirely hypothetical $2 million initial investment, gross revenue less investment is $23,389,000, with simple payback about 394 productive ticks (6.6 real minutes at 1×).</li>
+</ul>
+<p>These figures exclude deployment time, operating costs, maintenance, transport, financing, price changes, and potential throughput restrictions. They are arithmetic illustrations, not predicted actual performance or verified catalog costs.</p>
+<h3>Beamed solar energy</h3>
+<p>Reported beaming coupling coefficients: LEO 0.62; MEO/SSO 0.88; GEO 1.00. Higher orbital efficiency must be compared with cost of transport, time to revenue and sunlight availability. The right metric is return on total deployed capital, not merely electrical efficiency.</p>
+<h3>Manufacturing and mining</h3>
+<p>Orbital manufacturing requires feedstock, industrial power and heat management, production, storage, and return logistics to settle exports. Mining adds prospecting, extraction, refining, local energy supply and transport. These may be lucrative but are harder to establish during a short hackathon.</p>
+<h3>Player-to-player commerce</h3>
+<p>Explore permitted business opportunities such as software and blueprint licensing, launch services, pads, communications, fuel, logistics, utilities and infrastructure access. Sealed RFP bids and multi-company agreements can support specialization. An infrastructure supplier can earn revenue from other teams' expansion, subject to actual demand, legal in-game contracts and successful delivery.</p>
+<h2>Market saturation</h2>
+<p>Earlier research identified the following illustrative application of the documented elastic-demand function:</p>
+<p><code>P(Q) = P_base / (1 + 0.65 × Q / Q_cap)</code></p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">Global supply / capacity</th>
+  <th style="text-align:right">Price as % of base</th>
+  <th style="text-align:right">Compute price at $620 base</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">0%</td>
+  <td style="text-align:right">100%</td>
+  <td style="text-align:right">$620.00</td>
+</tr>
+<tr>
+  <td style="text-align:right">50%</td>
+  <td style="text-align:right">75.47%</td>
+  <td style="text-align:right">$467.92</td>
+</tr>
+<tr>
+  <td style="text-align:right">100%</td>
+  <td style="text-align:right">60.61%</td>
+  <td style="text-align:right">$375.76</td>
+</tr>
+<tr>
+  <td style="text-align:right">200%</td>
+  <td style="text-align:right">43.48%</td>
+  <td style="text-align:right">$269.57</td>
+</tr>
+<tr>
+  <td style="text-align:right">300%</td>
+  <td style="text-align:right">33.90%</td>
+  <td style="text-align:right">$210.17</td>
+</tr>
+<tr>
+  <td style="text-align:right">500%</td>
+  <td style="text-align:right">23.53%</td>
+  <td style="text-align:right">$145.88</td>
+</tr>
+</tbody>
+</table>
+<p>Supply changes with other teams' decisions. Use the real market feed rather than assuming initial prices persist. The effective capacity parameters, settlement periods and units must be checked in the official specification.</p>
+<h2>Credit</h2>
+<p>Prior research reported a 2% origination fee and per-tick interest of 0.00015 (0.015%). Illustrative simple interest over 100, 1,000, 3,600 and 16,200 ticks is 1.5%, 15%, 54% and 243%, respectively, excluding the origination fee. Actual accrual and debt settlement must be verified. Avoid carrying debt unnecessarily and maintain a reserve for operations.</p>
+<p>Sources: <a href="https://mntnview-hack.durableintel.com/docs/physics">Physics specification</a>, <a href="https://mntnview-hack.durableintel.com/docs/actions">Actions and market reference</a>, <a href="https://mntnview-hack.durableintel.com/sim">Simulation overview</a>.</p>
+<hr />
+<h1>3. Autonomous swarm architecture</h1>
+<h2>Four official constraints</h2>
+<table>
+<thead>
+<tr>
+  <th>Constraint</th>
+  <th>Required design response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Short telemetry history</td>
+  <td>Persist packets locally; recover gaps promptly</td>
+</tr>
+<tr>
+  <td>No server trajectory solver</td>
+  <td>Compute permitted navigation parameters locally using published physics</td>
+</tr>
+<tr>
+  <td>Blank flight/site VM</td>
+  <td>Supply, version, lint and qualify your own control software</td>
+</tr>
+<tr>
+  <td>Metered snapshots and communication delays</td>
+  <td>Run persistent ground control and independent onboard autonomy</td>
+</tr>
+</tbody>
+</table>
+<p>The portal directs teams to use hosted MCP for development and diagnostics, not a continuous interactive live-control loop. Live operations should run in the team's own service. The live environment is authoritative; local models are approximations.</p>
+<h2>Three layers</h2>
+<pre><code class="language-text">Strategic agents (Claude + Durable Intelligence; slow/event-driven)
+       | investment proposals, plans, constraints
+       v
+Ground segment (persistent Python service; fast deterministic loop)
+  WebSocket -&gt; event store -&gt; world state -&gt; scheduler -&gt; REST dispatcher
+       ^                                    | confirmed receipts
+       |                                    v
+       +------------------- simulation server
+                             |
+                             v
+       Onboard craft and site controllers (local VM)
+</code></pre>
+<h3>Strategic layer</h3>
+<p>Run strategic reasoning asynchronously, on meaningful state changes or approximately every 15–60 seconds as a starting design choice. Agents propose projects, diagnose failures, select market opportunities and revise plans. They should not block the ground loop or directly spend company cash without validation.</p>
+<h3>Ground segment</h3>
+<p>Maintain a live view of the world, durable task state, local solvers and a deterministic executor. Track each action through submitted, accepted, queued, confirmed or failed states. Validate resource dependencies and reserve budgets. Use versioned state and bounded retries. Do not advance a workflow based on HTTP success alone.</p>
+<h3>Onboard autonomy</h3>
+<p>Upload validated scripts for spacecraft and industrial assets, with local decisions based on raw telemetry. Design local operational safeguards to survive intermittent communications. Conceptual interfaces (verify actual VM syntax, sensor keys and returned commands in the official spec):</p>
+<pre><code class="language-python">def step(telem, mem):
+    # Spacecraft VM entry point; implementation intentionally omitted.
+    return commands
+
+def step_site(telem, mem):
+    # Industrial site VM entry point; implementation intentionally omitted.
+    return commands
+</code></pre>
+<p>These are interface sketches, not runnable or qualified control programs.</p>
+<h2>Durable intelligence and collective memory</h2>
+<p>Use durable workflows to preserve goals, constraints, commitments and task progress across worker/model restarts. Independently enforce numerical invariants such as nonnegative cash, remaining fuel, resource reservations and permitted actions in deterministic code. An experience archive should track hypothesis, input state/version, design hash, result, failure classification, applicability and evidence; do not confuse a model's confident statement with a verified outcome.</p>
+<h2>Suggested technology stack</h2>
+<p>Python 3.11+, asyncio, HTTPX, WebSockets, SQLite WAL (or PostgreSQL when appropriate), Pydantic, NumPy/SciPy, OR-Tools, Docker/Azure, Pytest and a small read-only status API. Claude handles open-ended reasoning; use ordinary code for high-frequency data processing, arithmetic and validation. These are recommendations, not mandated libraries.</p>
+<p>Sources: <a href="https://mntnview-hack.durableintel.com/docs/skill">Architecture</a>, <a href="https://mntnview-hack.durableintel.com/cookbooks/hybrid-swarm-architecture">Hybrid swarm cookbook</a>, <a href="https://mntnview-hack.durableintel.com/sim">Simulation overview</a>.</p>
+<hr />
+<h1>4. Physics, spacecraft and qualification</h1>
+<p>Space Race publishes its underlying models, making a deterministic engineering approach practical. The simulation models orbital mechanics, launch windows, power, thermal balance, communications, and an economic environment. Use the exact official equations rather than inventing simulation behavior.</p>
+<h2>Orbital destinations</h2>
+<table>
+<thead>
+<tr>
+  <th>Node</th>
+  <th style="text-align:right">Altitude</th>
+  <th>Typical role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>leo_equatorial</code></td>
+  <td style="text-align:right">400 km</td>
+  <td>Equatorial operations and depots</td>
+</tr>
+<tr>
+  <td><code>leo_return</code></td>
+  <td style="text-align:right">400 km</td>
+  <td>Manufacturing and Earth return</td>
+</tr>
+<tr>
+  <td><code>leo_freeflyer</code></td>
+  <td style="text-align:right">560 km</td>
+  <td>Microgravity assembly</td>
+</tr>
+<tr>
+  <td><code>sso_polar</code></td>
+  <td style="text-align:right">620 km</td>
+  <td>Solar power and computing</td>
+</tr>
+<tr>
+  <td><code>meo_ring</code></td>
+  <td style="text-align:right">20,200 km</td>
+  <td>Relays and energy</td>
+</tr>
+<tr>
+  <td><code>geo_ring</code></td>
+  <td style="text-align:right">35,786 km</td>
+  <td>High-sunlight power infrastructure</td>
+</tr>
+</tbody>
+</table>
+<p>The world also includes lunar, Martian and asteroid destinations. Confirm reachability and available assets in the live catalog.</p>
+<h2>Engineering models in the published documentation</h2>
+<ul>
+<li>J2000 ephemerides and Keplerian propagation: celestial position.</li>
+<li>Lambert transfers and vis-viva: orbital navigation models.</li>
+<li>RK4 numerical integration: local physics simulation.</li>
+<li>Stefan–Boltzmann radiation: heat rejection.</li>
+<li>Carnot efficiency: cryogenic cooling constraints.</li>
+<li>Friis propagation: communication link behavior.</li>
+<li>Elastic demand: market responses to supply.</li>
+</ul>
+<h2>Environmental risks and controls</h2>
+<p>Weather and launch holds; orbital eclipse and power shortages; lunar nights; solar flares and communication outages; orbital debris; cryogenic boiloff; thermal degradation; dust and mechanical failure. Site control should detect abnormal conditions, enter a safe operational mode, recover when permitted, and report evidence. Use the organizer's reference FDIR cookbook as a starting point.</p>
+<h2>Testing pipeline</h2>
+<p>Prior research reported five flight phases, seven site qualification scenarios, a $2,000 simulated flight qualification charge, $750 site qualification charge, and a maximum of two concurrent server tests. The reported rate limit is 16 tests per 10 ticks; verify the latest limits in the official spec. Local tests have no simulated server fee.</p>
+<ol>
+<li>Read the catalog and exact VM contract.</li>
+<li>Use the published local testing and linting reference.</li>
+<li>Generate candidate scripts, test them locally, and record reproducible results.</li>
+<li>Use official server qualification for promising candidates within permitted limits.</li>
+<li>Bind the approved software to the correct asset and track the confirmed outcome.</li>
+</ol>
+<p>No local tests or official qualifications were performed for this guide. The actual SDK and reference implementations remain on the organizers' site and authorized match server.</p>
+<p>Sources: <a href="https://mntnview-hack.durableintel.com/docs/physics">Physics</a>, <a href="https://mntnview-hack.durableintel.com/docs/flight-vm">Flight VM</a>, <a href="https://mntnview-hack.durableintel.com/cookbooks/local-rk4-hitl-pipeline">Local testing</a>, <a href="https://mntnview-hack.durableintel.com/cookbooks/site-autonomy-fdir">Site autonomy</a>.</p>
+<hr />
+<h1>5. API, action families and data engineering</h1>
+<p>Use the authorized match server, not the documentation website, for API calls. Registration, authentication, action schemas and receipt semantics must come from the live API and official ICDs.</p>
+<h2>Endpoint reference (selected endpoints, not all 22)</h2>
+<table>
+<thead>
+<tr>
+  <th>Method and route</th>
+  <th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>POST /v1/register</code></td>
+  <td>Enroll company if no preallocated token is provided</td>
+</tr>
+<tr>
+  <td><code>GET /v1/catalog</code></td>
+  <td>Equipment, world and economic parameters</td>
+</tr>
+<tr>
+  <td><code>GET /v1/event</code></td>
+  <td>Match configuration</td>
+</tr>
+<tr>
+  <td><code>GET /v1/health</code></td>
+  <td>Server health</td>
+</tr>
+<tr>
+  <td><code>GET /v1/company/whoami</code></td>
+  <td>Company identity, financial state and cursor</td>
+</tr>
+<tr>
+  <td><code>GET /v1/market/macro</code></td>
+  <td>Global demand and economic information</td>
+</tr>
+<tr>
+  <td><code>GET /v1/market/orderbook</code></td>
+  <td>Market orders</td>
+</tr>
+<tr>
+  <td><code>GET /v1/rfps</code></td>
+  <td>Requests for proposals</td>
+</tr>
+<tr>
+  <td><code>GET /v1/p2p/listings</code></td>
+  <td>Service listings</td>
+</tr>
+<tr>
+  <td><code>GET /v1/comms</code></td>
+  <td>Public communications</td>
+</tr>
+<tr>
+  <td><code>POST /v1/company/ws-ticket</code></td>
+  <td>WebSocket access ticket</td>
+</tr>
+<tr>
+  <td><code>WS /ws/company/stream</code></td>
+  <td>Live stream</td>
+</tr>
+<tr>
+  <td><code>GET /v1/company/stream</code></td>
+  <td>Recover recent events</td>
+</tr>
+<tr>
+  <td><code>POST /v1/company/actions</code></td>
+  <td>Submit action batches</td>
+</tr>
+<tr>
+  <td><code>GET /v1/openapi.json</code></td>
+  <td>API definition</td>
+</tr>
+<tr>
+  <td><code>GET /v1/schema</code></td>
+  <td>Machine-readable schemas</td>
+</tr>
+</tbody>
+</table>
+<p>The earlier research identified the following breakdown of 48 actions:</p>
+<table>
+<thead>
+<tr>
+  <th>Domain</th>
+  <th style="text-align:right">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Vehicle and blueprint engineering</td>
+  <td style="text-align:right">3</td>
+</tr>
+<tr>
+  <td>Flight and site software</td>
+  <td style="text-align:right">6</td>
+</tr>
+<tr>
+  <td>Earth infrastructure and commands</td>
+  <td style="text-align:right">4</td>
+</tr>
+<tr>
+  <td>Manufacturing, fueling and lifecycle</td>
+  <td style="text-align:right">10</td>
+</tr>
+<tr>
+  <td>Navigation, prospecting and policy</td>
+  <td style="text-align:right">4</td>
+</tr>
+<tr>
+  <td>Markets, credit and RFPs</td>
+  <td style="text-align:right">6</td>
+</tr>
+<tr>
+  <td>P2P, utilities and communications</td>
+  <td style="text-align:right">15</td>
+</tr>
+</tbody>
+</table>
+<h2>Selected action names</h2>
+<table>
+<thead>
+<tr>
+  <th>Action</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>register_blueprint</code></td>
+  <td>Register designs</td>
+</tr>
+<tr>
+  <td><code>build_assembly</code></td>
+  <td>Build assets</td>
+</tr>
+<tr>
+  <td><code>deploy_kit</code></td>
+  <td>Deploy infrastructure</td>
+</tr>
+<tr>
+  <td><code>upload_flight_software</code></td>
+  <td>Upload flight program</td>
+</tr>
+<tr>
+  <td><code>bind_flight_software</code></td>
+  <td>Assign program to spacecraft</td>
+</tr>
+<tr>
+  <td><code>upload_site_autonomy</code></td>
+  <td>Upload site program</td>
+</tr>
+<tr>
+  <td><code>bind_site_autonomy</code></td>
+  <td>Assign site program</td>
+</tr>
+<tr>
+  <td><code>spot_trade</code></td>
+  <td>Trade on Earth market</td>
+</tr>
+<tr>
+  <td><code>refuel_assembly</code></td>
+  <td>Refuel assets</td>
+</tr>
+<tr>
+  <td><code>launch_transit</code></td>
+  <td>Initiate transportation</td>
+</tr>
+<tr>
+  <td><code>set_policy</code></td>
+  <td>Set operating policies</td>
+</tr>
+<tr>
+  <td><code>set_utility_tariff</code></td>
+  <td>Set utility prices</td>
+</tr>
+<tr>
+  <td><code>post_market_order</code></td>
+  <td>Create market order</td>
+</tr>
+<tr>
+  <td><code>submit_rfp_bid</code></td>
+  <td>Bid on contract</td>
+</tr>
+<tr>
+  <td><code>propose_p2p_contract</code></td>
+  <td>Propose bilateral contract</td>
+</tr>
+<tr>
+  <td><code>repair_assembly</code></td>
+  <td>Maintain asset health</td>
+</tr>
+</tbody>
+</table>
+<p>Consult the official action reference for the entire set and exact request fields. This is a navigation aid rather than a complete schema.</p>
+<h2>Reported resource limits (verify live)</h2>
+<table>
+<thead>
+<tr>
+  <th>Resource</th>
+  <th style="text-align:right">Limit per company</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Actions/batch and queued actions/tick</td>
+  <td style="text-align:right">64 each</td>
+</tr>
+<tr>
+  <td>Market orders</td>
+  <td style="text-align:right">32</td>
+</tr>
+<tr>
+  <td>Assemblies</td>
+  <td style="text-align:right">512</td>
+</tr>
+<tr>
+  <td>Payload kits</td>
+  <td style="text-align:right">60</td>
+</tr>
+<tr>
+  <td>Blueprints</td>
+  <td style="text-align:right">80</td>
+</tr>
+<tr>
+  <td>Flight programs</td>
+  <td style="text-align:right">48</td>
+</tr>
+<tr>
+  <td>Site autonomy programs</td>
+  <td style="text-align:right">32</td>
+</tr>
+<tr>
+  <td>Service listings</td>
+  <td style="text-align:right">24</td>
+</tr>
+<tr>
+  <td>Bilateral proposals</td>
+  <td style="text-align:right">16</td>
+</tr>
+<tr>
+  <td>Power subscriptions</td>
+  <td style="text-align:right">16</td>
+</tr>
+<tr>
+  <td>WebSocket connections</td>
+  <td style="text-align:right">32</td>
+</tr>
+</tbody>
+</table>
+<h2>Stream messages</h2>
+<p>The nine event families previously identified: <code>telemetry_pulse</code>, <code>action_receipt</code>, <code>command_queued</code>, <code>event</code>, <code>dm_received</code>, <code>order_fill</code>, <code>recon_geoscan</code>, <code>assay_discovery</code>, <code>flight_playback</code>. Use the current protocol for complete field definitions and connection lifecycle messages.</p>
+<h2>Persistence and dispatch</h2>
+<p>Persist events using <code>(stream_epoch, seq)</code> as the deduplication key; store raw payloads alongside projected company state. Track stream cursor, gaps, ticket renewal, and recovery attempts. Snapshots do not necessarily contain historical flight playback, scans, DMs or receipts. Never fabricate a missing result. Mark the affected workflow uncertain and reconcile with authoritative data.</p>
+<p>Suggested SQLite tables: <code>events</code>, <code>assets</code>, <code>telemetry</code>, <code>actions</code>, <code>receipts</code>, <code>market_prices</code>, <code>contracts</code>, <code>experiments</code>, <code>financials</code>, <code>plans</code>, <code>reservations</code>. Use transactional reservations and unique intent IDs to prevent conflicting spending or duplicate actions. Honor the server's documented idempotency mechanism. A successful HTTP response acknowledges a request, not necessarily successful in-game execution; wait for receipts and verify postconditions.</p>
+<p>Sources: <a href="https://mntnview-hack.durableintel.com/docs">Docs &amp; API</a>, <a href="https://mntnview-hack.durableintel.com/docs/protocol">Protocol</a>, <a href="https://mntnview-hack.durableintel.com/docs/actions">Actions</a>, <a href="https://mntnview-hack.durableintel.com/cookbooks/stream-ingestor">Stream cookbook</a>.</p>
+<hr />
+<h1>6. Official quickstart and reference implementations</h1>
+<h2>Set up development access</h2>
+<p>Install the required CLI tools, join the event Discord and obtain the match URL and authorized team token. If no token is supplied, one teammate registers using the official enrollment process. Never include credentials in Git, screenshots or logs.</p>
+<p>The following uses placeholders and performs a read-only identity check after environment variables have been configured securely:</p>
+<pre><code class="language-bash">export SPACERACE_API_URL=&quot;https://YOUR_AUTHORIZED_MATCH_SERVER&quot;
+read -rs -p 'Team token: ' SPACERACE_API_TOKEN; echo
+export SPACERACE_API_TOKEN
+curl -fsS -H &quot;Authorization: Bearer $SPACERACE_API_TOKEN&quot; \
+  &quot;$SPACERACE_API_URL/v1/company/whoami&quot; | jq .
+</code></pre>
+<p>For Claude Code development MCP, the official quickstart documents <code>claude mcp add --transport http spacerace</code> with the authorized <code>/mcp</code> URL and bearer header. Use <code>claude mcp list</code> to inspect the connection. Keep resulting local configuration private. Do not use the hosted MCP as the continuous live operations loop.</p>
+<p>The official quickstart provides an SDK shell script at <code>/sdk/quickstart.sh</code> on the match server. Download and review the script before executing it according to organizer instructions. It is expected to produce the following official bundle:</p>
+<pre><code class="language-text">spacerace-docs/
+  SKILL.md
+  PROTOCOL_ICD.md
+  ACTIONS_REF.md
+  PHYSICS_SPEC.md
+  FLIGHT_VM_SPEC.md
+  openapi.json
+  schema.json
+</code></pre>
+<p>These seven original files are not included here. This ZIP contains the independent guide and links, not the organizer's SDK or private documentation bundle.</p>
+<h2>Six official cookbooks</h2>
+<table>
+<thead>
+<tr>
+  <th>Cookbook</th>
+  <th>Contents</th>
+  <th style="text-align:right">Organizer's approximate guide time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks/stream-ingestor">Stream ingestor</a></td>
+  <td>WebSocket, SQLite, authentication, recovery</td>
+  <td style="text-align:right">20 min</td>
+</tr>
+<tr>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks/astrodynamics-workbench">Astrodynamics workbench</a></td>
+  <td>Orbital models and navigation tools</td>
+  <td style="text-align:right">30 min</td>
+</tr>
+<tr>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks/local-rk4-hitl-pipeline">Local RK4 testing</a></td>
+  <td>Local physics, VM validation, qualification</td>
+  <td style="text-align:right">35 min</td>
+</tr>
+<tr>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks/hybrid-swarm-architecture">Hybrid swarm architecture</a></td>
+  <td>Durable orchestration and action dispatch</td>
+  <td style="text-align:right">30 min</td>
+</tr>
+<tr>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks/site-autonomy-fdir">Site autonomy &amp; FDIR</a></td>
+  <td>Fault detection, isolation and recovery</td>
+  <td style="text-align:right">25 min</td>
+</tr>
+<tr>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks/azure-deployment-runbook">Azure deployment</a></td>
+  <td>Container deployment and persistent services</td>
+  <td style="text-align:right">20 min</td>
+</tr>
+</tbody>
+</table>
+<p>Reference guide times are not guaranteed implementation times. Read the official current code, adapt it to the live catalog, and test before use. No code from these cookbooks is copied into this guide.</p>
+<p>Source: <a href="https://mntnview-hack.durableintel.com/quickstart">First Orbit Quickstart</a>, <a href="https://mntnview-hack.durableintel.com/cookbooks">Cookbook index</a>, <a href="https://mntnview-hack.durableintel.com/resources">Resources</a>.</p>
+<hr />
+<h1>7. ATLAS: proposed competitive strategy</h1>
+<p>ATLAS (Autonomous Space Economy Operating System) is our proposed architecture, not an organizer-provided product. The differentiator is a swarm that allocates capital intelligently, learns from verified experiments and runs infrastructure continuously. Instead of optimizing for the largest agent count, optimize meaningful milestone progress, resilience and risk-adjusted economic value.</p>
+<h2>Strategy in one page</h2>
+<ol>
+<li>Build a reliable working baseline and demonstrate first orbit if feasible and aligned with judging.</li>
+<li>Evaluate the earliest feasible revenue opportunities using real catalog values and demand.</li>
+<li>Choose projects with a short path to positive cash flow; reserve liquidity for failures.</li>
+<li>Reinvest only when marginal return remains attractive under competitive market conditions.</li>
+<li>Operate equipment autonomously, with local safeguards and persistent workflows.</li>
+<li>Expand mission scope and commerce when supported by capital and verified capability.</li>
+</ol>
+<p>Alternative strategies such as Earth-based software licensing or trading may be valid and should not be dismissed simply because they do not require an immediate launch. Confirm judging priorities before choosing them as the main path.</p>
+<h2>Business candidates (preliminary, not measured)</h2>
+<table>
+<thead>
+<tr>
+  <th>Strategy</th>
+  <th>Revenue potential</th>
+  <th>Complexity</th>
+  <th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Orbital computing</td>
+  <td>Very high</td>
+  <td>Medium</td>
+  <td>Medium</td>
+</tr>
+<tr>
+  <td>Solar energy</td>
+  <td>Very high</td>
+  <td>Medium</td>
+  <td>Medium</td>
+</tr>
+<tr>
+  <td>Software licensing</td>
+  <td>Variable</td>
+  <td>Low–medium</td>
+  <td>Low</td>
+</tr>
+<tr>
+  <td>Communications infrastructure</td>
+  <td>Medium–high</td>
+  <td>Medium</td>
+  <td>Medium</td>
+</tr>
+<tr>
+  <td>Launch infrastructure</td>
+  <td>Medium</td>
+  <td>Low–medium</td>
+  <td>Low–medium</td>
+</tr>
+<tr>
+  <td>Fuel depots</td>
+  <td>High</td>
+  <td>High</td>
+  <td>Medium</td>
+</tr>
+<tr>
+  <td>Zero-gravity manufacturing</td>
+  <td>Very high</td>
+  <td>High</td>
+  <td>High</td>
+</tr>
+<tr>
+  <td>Lunar mining</td>
+  <td>High</td>
+  <td>Very high</td>
+  <td>High</td>
+</tr>
+<tr>
+  <td>Mars expansion</td>
+  <td>Uncertain</td>
+  <td>Very high</td>
+  <td>Very high</td>
+</tr>
+</tbody>
+</table>
+<p>These are qualitative hypotheses only. They should be reordered when costs, launch capacity, power balance, demand and remaining time become known. Computing may be saturated by other teams; energy may need substantial transport and equipment. Do not hard-code either as the winning strategy.</p>
+<h2>Internal capital market</h2>
+<p>Have market, engineering and logistics agents independently submit structured projects. Each proposal includes dependencies, capital required, time to deployment, expected cash flow and NEV change, failure probabilities, salvage value, capacity, downside exposure and evidence references. A deterministic allocator selects a feasible portfolio rather than letting a manager LLM spend funds based on prose.</p>
+<p>Proposed objective: maximize expected final NEV minus a risk penalty, subject to a cash reserve, verified asset availability, transport capacity, time, operational constraints and contractual obligations. Include a milestone component when the scoring rubric is known. Use a small enumerator or knapsack/constraint solver rather than an overly ambitious optimizer.</p>
+<pre><code class="language-text">Market / Engineering / Mission agents
+                |
+          Proposal pool
+                |
+  Feasibility + portfolio optimizer
+                |
+      Reserved budget + DAG tasks
+                |
+       Durable execution service
+                |
+      Telemetry + realized results
+                |
+       Verified experience archive
+                +----&gt; future proposals
+</code></pre>
+<h2>Six differentiated techniques</h2>
+<h3>Parallel candidate search</h3>
+<p>Ask workers to explore independent candidates with explicit assumptions. Evaluate them with permitted local models and official qualification results rather than LLM votes. Use beam search or numerical optimization only where the action space and evaluation cost justify it.</p>
+<h3>Verified collective memory</h3>
+<p>Store successful designs and failed experiments keyed by input version, design hash, environmental conditions, evidence and result. Avoid repeating known failed candidates under identical conditions. A successful procedure is reusable only when its preconditions remain true.</p>
+<h3>Dynamic worker allocation</h3>
+<p>Increase worker capacity around the current bottleneck (integration, engineering, economics or recovery). A bounded async priority queue is enough for an MVP. Do not build a distributed platform from scratch if it delays actual progress.</p>
+<h3>Receding-horizon planning</h3>
+<p>Compute a short future plan, execute the next verified action, reconcile new state, and revise. If market prices fall or a prerequisite fails, stop committing to stale projects. Use deterministic numerical tools for repetitive calculations rather than paying LLM latency every tick.</p>
+<h3>Economic compounding</h3>
+<p>Deploy productive capacity early; use profits to fund further capacity when it still has attractive marginal returns. Account for diminishing demand, deployment lead times, operating cost, failure and capital lockup. Compounding is a possibility, not guaranteed exponential growth.</p>
+<h3>Adaptive market intelligence</h3>
+<p>Monitor macro demand, orders, public service listings and RFPs. Forecast marginal revenue at the supply level your next project would create. Consider specialization and permitted cooperation with other companies. Do not manipulate the service or access unauthorized data.</p>
+<h2>Candidate prioritization</h2>
+<p>An illustrative heuristic is <code>(success_probability × expected_incremental_value − risk_penalty) / (time + weighted_cost + epsilon)</code>. Normalize units, ensure costs are not double-counted, and compare complete portfolios when projects share assets. Use conservative estimates until measured evidence becomes available.</p>
+<h2>Evaluation</h2>
+<p>If authorized, compare a baseline single-agent or fixed-policy system with adaptive scheduling, search and verified memory. Track actual time to first milestone, NEV trajectory, realized revenue, deployment success, failed/duplicate action rate, recovery time, token cost, and asset uptime. Record the environment and time window for each run. Do not claim hypothetical ablation scores or benchmark results as measured data.</p>
+<h2>Algorithms and priorities</h2>
+<table>
+<thead>
+<tr>
+  <th>Method</th>
+  <th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Priority queues, dependency DAGs, state machines</td>
+  <td>Very high</td>
+</tr>
+<tr>
+  <td>Simple portfolio/linear optimization</td>
+  <td>High</td>
+</tr>
+<tr>
+  <td>Receding-horizon planning and beam search</td>
+  <td>High if useful</td>
+</tr>
+<tr>
+  <td>Constraint programming, numerical optimization</td>
+  <td>Conditional on problem</td>
+</tr>
+<tr>
+  <td>Evolutionary search and bandits</td>
+  <td>Optional</td>
+</tr>
+<tr>
+  <td>Monte Carlo tree search</td>
+  <td>Only with suitable fast rollouts</td>
+</tr>
+<tr>
+  <td>Training RL models or fine-tuning from scratch</td>
+  <td>Low given time budget</td>
+</tr>
+</tbody>
+</table>
+<p>The strategic goal is to convert successful engineering into sustainable autonomous operations, not just create an impressive agent architecture.</p>
+<hr />
+<h1>8. Team execution, presentation and missing information</h1>
+<h2>Suggested five-person team</h2>
+<table>
+<thead>
+<tr>
+  <th>Role</th>
+  <th>Responsibilities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Systems architect</td>
+  <td>Ground service, scheduling, reliable execution, state</td>
+</tr>
+<tr>
+  <td>Simulation engineer</td>
+  <td>Physics, flight VM, qualification and integration</td>
+</tr>
+<tr>
+  <td>Economics engineer</td>
+  <td>Catalog, cost models, market intelligence and allocator</td>
+</tr>
+<tr>
+  <td>Autonomy engineer</td>
+  <td>Site controllers, FDIR, asset survival</td>
+</tr>
+<tr>
+  <td>Integration engineer</td>
+  <td>API, cloud, testing, contracts, demo</td>
+</tr>
+</tbody>
+</table>
+<h2>Suggested 4.5-hour plan (PST)</h2>
+<table>
+<thead>
+<tr>
+  <th>Time</th>
+  <th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>10:30–11:00</td>
+  <td>Authenticate, persist stream, read catalog and build baseline; parallel technical work</td>
+</tr>
+<tr>
+  <td>11:00–11:45</td>
+  <td>Demonstrate working end-to-end operation and pursue first orbit</td>
+</tr>
+<tr>
+  <td>11:45–12:30</td>
+  <td>Launch a viable revenue project or pursue a validated alternate business</td>
+</tr>
+<tr>
+  <td>12:30–13:15</td>
+  <td>Integrate durable workflows and operational recovery</td>
+</tr>
+<tr>
+  <td>13:15–14:00</td>
+  <td>Scale the strongest project; respond to markets and bottlenecks</td>
+</tr>
+<tr>
+  <td>14:00–14:30</td>
+  <td>Evaluate actual results, resilience and constraints</td>
+</tr>
+<tr>
+  <td>14:30–15:00</td>
+  <td>Freeze changes, ensure stable autonomous operation, prepare submission</td>
+</tr>
+</tbody>
+</table>
+<p>These are stretch targets, not promises. A working small system beats a complex unfinished one. Keep a deployable baseline throughout.</p>
+<h2>Missing live inputs</h2>
+<table>
+<thead>
+<tr>
+  <th>Needed data</th>
+  <th>Where to obtain it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Match server URL and token</td>
+  <td>Organizer Discord</td>
+</tr>
+<tr>
+  <td>Exact equipment prices, masses, power, recipes, launch constraints</td>
+  <td><code>/v1/catalog</code></td>
+</tr>
+<tr>
+  <td>Clock, match phase and scoring horizon</td>
+  <td><code>/v1/event</code> and organizers</td>
+</tr>
+<tr>
+  <td>Global supply and demand</td>
+  <td><code>/v1/market/macro</code></td>
+</tr>
+<tr>
+  <td>Prices, liquidity, services</td>
+  <td><code>/v1/market/orderbook</code>, <code>/v1/p2p/listings</code></td>
+</tr>
+<tr>
+  <td>Available contracts</td>
+  <td><code>/v1/rfps</code></td>
+</tr>
+<tr>
+  <td>Actual company state</td>
+  <td><code>/v1/company/whoami</code> and authorized stream</td>
+</tr>
+<tr>
+  <td>Final judging weights and rules</td>
+  <td>Organizers</td>
+</tr>
+<tr>
+  <td>Original SDK, full schemas and reference implementations</td>
+  <td>Official quickstart / match server</td>
+</tr>
+</tbody>
+</table>
+<p>The most valuable next step is obtaining authorized catalog and event JSON. Build a project comparison with verified capex, payload mass, power, thermal needs, lead time, productive ticks, market capacity, maintenance, probability of failure and salvage value. Do not use the hypothetical example prices from this guide as actual equipment costs.</p>
+<h2>Presentation</h2>
+<p>Demonstrate a concrete milestone, show how the persistent service made decisions and executed them, show actual logs and receipts, then show real economic and reliability metrics. Explain what is genuinely autonomous, how the system recovered from failures, and what was not completed. Keep the demo simple and reproducible.</p>
+<h2>Master prompt for Claude Code (proposed)</h2>
+<blockquote>
+<p>Read the official Space Race ICDs and six cookbooks in the workspace. Implement a persistent autonomous ground service in Python with asynchronous stream ingestion, SQLite WAL, typed API clients, receipt-based workflows, and deterministic action validation. Separate high-frequency control from slow strategic agents. Use the authorized catalog and current market data to compare feasible business proposals using cost, deployment time, expected value, liquidity and risk. Establish a working end-to-end baseline, then prioritize reliable recurring revenue and meaningful mission milestones. Persist verified results, enforce resource reservations, and reconcile after interruptions. Follow official rules, the live schemas and the permitted API. Keep credentials private. Do not invent fields or claim test success without evidence. Produce modular tests, operational logs and a read-only status endpoint. Report unimplemented parts explicitly.</p>
+</blockquote>
+<p>This is a proposed engineering instruction, not official contest rules. No actual live simulation actions, credentials, official SDK downloads or tests are included in this package.</p>
+<hr />
+<h1>Official source index</h1>
+<p>Original organizer portal: <a href="https://mntnview-hack.durableintel.com/">https://mntnview-hack.durableintel.com/</a></p>
+<table>
+<thead>
+<tr>
+  <th>Area</th>
+  <th>Official URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Event</td>
+  <td><a href="https://mntnview-hack.durableintel.com/">https://mntnview-hack.durableintel.com/</a></td>
+</tr>
+<tr>
+  <td>Simulation</td>
+  <td><a href="https://mntnview-hack.durableintel.com/sim">https://mntnview-hack.durableintel.com/sim</a></td>
+</tr>
+<tr>
+  <td>Quickstart</td>
+  <td><a href="https://mntnview-hack.durableintel.com/quickstart">https://mntnview-hack.durableintel.com/quickstart</a></td>
+</tr>
+<tr>
+  <td>Docs and API</td>
+  <td><a href="https://mntnview-hack.durableintel.com/docs">https://mntnview-hack.durableintel.com/docs</a></td>
+</tr>
+<tr>
+  <td>Cookbooks</td>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks">https://mntnview-hack.durableintel.com/cookbooks</a></td>
+</tr>
+<tr>
+  <td>Resources</td>
+  <td><a href="https://mntnview-hack.durableintel.com/resources">https://mntnview-hack.durableintel.com/resources</a></td>
+</tr>
+<tr>
+  <td>Architecture</td>
+  <td><a href="https://mntnview-hack.durableintel.com/docs/skill">https://mntnview-hack.durableintel.com/docs/skill</a></td>
+</tr>
+<tr>
+  <td>Wire protocol</td>
+  <td><a href="https://mntnview-hack.durableintel.com/docs/protocol">https://mntnview-hack.durableintel.com/docs/protocol</a></td>
+</tr>
+<tr>
+  <td>Physics</td>
+  <td><a href="https://mntnview-hack.durableintel.com/docs/physics">https://mntnview-hack.durableintel.com/docs/physics</a></td>
+</tr>
+<tr>
+  <td>Flight VM</td>
+  <td><a href="https://mntnview-hack.durableintel.com/docs/flight-vm">https://mntnview-hack.durableintel.com/docs/flight-vm</a></td>
+</tr>
+<tr>
+  <td>Actions</td>
+  <td><a href="https://mntnview-hack.durableintel.com/docs/actions">https://mntnview-hack.durableintel.com/docs/actions</a></td>
+</tr>
+<tr>
+  <td>Stream ingestor</td>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks/stream-ingestor">https://mntnview-hack.durableintel.com/cookbooks/stream-ingestor</a></td>
+</tr>
+<tr>
+  <td>Astrodynamics</td>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks/astrodynamics-workbench">https://mntnview-hack.durableintel.com/cookbooks/astrodynamics-workbench</a></td>
+</tr>
+<tr>
+  <td>Local testing</td>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks/local-rk4-hitl-pipeline">https://mntnview-hack.durableintel.com/cookbooks/local-rk4-hitl-pipeline</a></td>
+</tr>
+<tr>
+  <td>Hybrid swarm</td>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks/hybrid-swarm-architecture">https://mntnview-hack.durableintel.com/cookbooks/hybrid-swarm-architecture</a></td>
+</tr>
+<tr>
+  <td>Site autonomy</td>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks/site-autonomy-fdir">https://mntnview-hack.durableintel.com/cookbooks/site-autonomy-fdir</a></td>
+</tr>
+<tr>
+  <td>Azure</td>
+  <td><a href="https://mntnview-hack.durableintel.com/cookbooks/azure-deployment-runbook">https://mntnview-hack.durableintel.com/cookbooks/azure-deployment-runbook</a></td>
+</tr>
+</tbody>
+</table>
+<p>The event, simulation, quickstart, and architecture/physics/actions links were revisited during packaging on December 12, 2026. Some individual specifications and cookbooks are linked from the earlier briefing rather than fully rechecked in this packaging pass. The original content is not mirrored; consult the links and obtain the authorized SDK for exact machine-readable schemas.</p>
+</main></html>
