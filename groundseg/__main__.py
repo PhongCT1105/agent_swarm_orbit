@@ -88,6 +88,12 @@ def main(argv=None) -> int:
     ag.add_argument("--live", action="store_true")
     ag.add_argument("--iters", type=int, default=None)
     ag.add_argument("--n", type=int, default=20)
+    fl = sub.add_parser("fleet", help="tool layer for Nenya-run SpaceY agents")
+    fl.add_argument("fleet_cmd", choices=["brief", "tools", "tool", "act", "memo", "lesson", "reflex"])
+    fl.add_argument("rest", nargs="*")
+    fl.add_argument("--why", default="")
+    fl.add_argument("--live", action="store_true")
+    fl.add_argument("--approved", action="store_true")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -124,6 +130,9 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "agent":
         return _agent(args, cfg, store)
+    if args.cmd == "fleet":
+        from .agent.fleet import main as fleet_main
+        return fleet_main(args, cfg, store)
     if args.cmd == "qualify":
         if not args.accept:
             raise SystemExit("Refusing: a HITL flight run costs $2,000. Re-run with --i-accept-2000-usd-fee.")
