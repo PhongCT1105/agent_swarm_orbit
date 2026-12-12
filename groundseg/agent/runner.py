@@ -538,8 +538,28 @@ class OrgRunner:
                 self.memory.close_watch(w["id"])
         return sorted(set(reasons))
 
+    def _last_duty(self, aid: str) -> Optional[float]:
+        """Most recent duty_cycle we commanded for an assembly (from the outbox), if any."""
+        rows = self.store.conn.execute("SELECT actions FROM outbox WHERE actions LIKE ? ORDER BY rowid DESC LIMIT 20",
+                                       (f"%{aid}%",)).fetchall()
+        for r in rows:
+            try:
+                for a in json.loads(r["actions"]):
+                    if a.get("kind") == "set_policy" and a.get("assembly_id") == aid and a.get("duty_cycle") is not None:
+                        return float(a["duty_cycle"])
+            except Exception:
+                continue
+        return None
+
     def _reflex(self, tick: int) -> List[dict]:
         actions = thermal_reflex(self.state.asset_latest())
+        # a safety reflex may only LOWER power: never raise a duty cycle someone already cut further
+        kept = []
+        for a in actions:
+            last = self._last_duty(a["assembly_id"])
+            if last is None or a["duty_cycle"] < last:
+                kept.append(a)
+        actions = kept
         if not actions or self.gate.stopped():
             return []
         v = self.gate.check(actions, self.gate_context(0.0), "thermal reflex")

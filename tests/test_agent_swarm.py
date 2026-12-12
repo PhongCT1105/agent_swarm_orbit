@@ -474,3 +474,26 @@ class TestAutopilot(unittest.TestCase):
             self.assertEqual(len(calls), 2)                               # deduped within 15 ticks
             r._autopilot(120)
             self.assertEqual(len(calls), 4)
+
+
+class TestThermalReflexNeverRaises(unittest.TestCase):
+    def test_reflex_skips_when_duty_already_lower(self):
+        from groundseg.agent.runner import OrgRunner
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "t.sqlite3")
+            store.conn.execute("INSERT INTO outbox(idempotency_key, created_tick, intent, actions, status, created_at) "
+                               "VALUES ('k1', 1, 'ops', ?, 'queued', 0)",
+                               (json.dumps([{"kind": "set_policy", "assembly_id": "asm-1", "duty_cycle": 0.3}]),))
+            r = OrgRunner.__new__(OrgRunner)
+            r.store = store
+            sent = []
+            r.state = SimpleNamespace(asset_latest=lambda: {
+                "asm-1": {"node_id": "leo_return", "bus_temp_k": 342, "health": 0.5},
+                "asm-2": {"node_id": "leo_return", "bus_temp_k": 342, "health": 0.5}})
+            r.gate = SimpleNamespace(stopped=lambda: False,
+                                     check=lambda acts, ctx, why: SimpleNamespace(approved=True, to_dict=lambda: {}))
+            r.gate_context = lambda x: None
+            r.dispatcher = SimpleNamespace(dispatch=lambda *a: sent.append(a[2]))
+            r.memory = SimpleNamespace(record_decision=lambda *a, **k: None)
+            out = r._reflex(5)
+            self.assertEqual([a["assembly_id"] for a in out], ["asm-2"])   # asm-1 already at 0.3 < 0.5
