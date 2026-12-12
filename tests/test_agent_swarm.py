@@ -516,3 +516,14 @@ class TestDutyRaiseOwnership(unittest.TestCase):
             org.run_cycle(700, "cadence", [sup.key], run_ceo=False)
             self.assertEqual(disp.calls, [])                       # raise refused for a non-owner
             self.assertIsNone(org._recent_lower_duty("asm-1", 0.2, 700))   # a further cut is always allowed
+
+
+class TestPrecheckHook(unittest.TestCase):
+    def test_precheck_blocks_before_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            org, mem, disp, client, store = make_org(tmp, {})
+            org.precheck = lambda acts: ["launch_transit from leo_return needs fuel_t > 0"]
+            with org.lock:
+                res = org.execute("c1", "launch", [{"kind": "set_policy", "assembly_id": "a", "duty_cycle": 0.5}], "r", 10)
+            self.assertEqual(res["status"], "rejected_by_precheck")
+            self.assertEqual(disp.calls, [])

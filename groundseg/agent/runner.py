@@ -148,6 +148,11 @@ class OrgRunner:
         self.handoff = self.comms = self.repair = None
         self._load_extras()
         self.org = org or self._build_org(anthropic_client)
+        try:
+            from .lessonrules import check_actions
+            self.org.precheck = lambda acts: check_actions(acts, self.state)
+        except Exception:
+            log.exception("lesson precheck unavailable")
         self.last_tick: Optional[int] = None
         self.last_run: Dict[str, int] = {}
         self.last_cash: Optional[float] = None
@@ -228,6 +233,11 @@ class OrgRunner:
 
     def extra_tools(self) -> List[Any]:
         tools: List[Any] = []
+        try:
+            from .lessonrules import lessonrule_tools
+            tools += lessonrule_tools(self)
+        except Exception:
+            log.exception("lessonrule tools unavailable")
         try:
             from .revenue import revenue_tools
             tools += revenue_tools(self)
@@ -313,6 +323,13 @@ class OrgRunner:
                         "purchase; off-Earth unpowered infra 0.88x x health; launch propellant and expended stages are sunk.")
         except Exception:
             log.exception("nev split failed")
+        try:
+            from .lessonrules import escalation_text
+            esc = escalation_text(self.store)
+            if esc:
+                parts.insert(1, esc)
+        except Exception:
+            log.exception("escalation line failed")
         try:
             from .playbooks import playbook_text
             pb = playbook_text(self.store)

@@ -162,6 +162,21 @@ class Organization:
                 if proposal_id is not None:
                     self.memory.set_proposal_status(proposal_id, "safety_rejected", "; ".join(blocks))
                 return {"_error": True, "status": "rejected_by_safety", "reasons": blocks}
+        precheck = getattr(self, "precheck", None)
+        if precheck is not None:
+            try:
+                pre = precheck(actions) or []
+            except Exception:
+                log.exception("precheck failed")
+                pre = []
+            if pre:
+                verdict = {"approved": False, "est_cost": self.estimate_cost(actions), "reasons": pre,
+                           "flags": ["precondition"]}
+                self.memory.record_decision(scope, tick, actions, verdict, rationale, None, None, None,
+                                            "rejected_by_precheck")
+                if proposal_id is not None:
+                    self.memory.set_proposal_status(proposal_id, "gate_rejected", "precheck: " + "; ".join(pre))
+                return {"_error": True, "status": "rejected_by_precheck", "reasons": pre}
         ctx = self.gate_context(self._cycle_spent)
         verdict = self.gate.check(actions, ctx, rationale)
         if not verdict.approved:

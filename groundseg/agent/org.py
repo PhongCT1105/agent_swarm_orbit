@@ -193,7 +193,7 @@ REVIEW = Department(
            "value) has no supplier yet but is unproven: test one small batch before committing. Inter-team market is "
            "thin (5 of 74 teams ever completed a contract); do not count on selling services.",
     owned_actions=frozenset(),
-    read_tools=("revenue_opportunities", "market_playbooks", "set_active_playbook", "ops_review", "set_standing_priorities", "get_standing_priorities", "repair_plan", "site_report",
+    read_tools=("recurring_lessons", "revenue_opportunities", "market_playbooks", "set_active_playbook", "ops_review", "set_standing_priorities", "get_standing_priorities", "repair_plan", "site_report",
                 "pending_handoffs", "estimate_beamed_revenue", "project_economics", "nev_breakdown",
                 "milestone_status", "get_signals", "get_receipts", "match_phase", "get_track_record"),
     effort="medium", cadence_ticks=50, llm_cap_usd=12.0,
@@ -203,7 +203,7 @@ DEPARTMENTS: List[Department] = [MARKET, ENGINEERING, LAUNCH, OPS, TREASURY, BIZ
 BY_KEY: Dict[str, Department] = {d.key: d for d in DEPARTMENTS}
 
 CEO_LLM_CAP_USD = TOTAL_LLM_CAP_USD - sum(d.llm_cap_usd for d in DEPARTMENTS)   # 35.0
-CEO_READ_TOOLS = ("payload_envelope", "nemo_ground_history", "revenue_opportunities", "market_playbooks", "set_active_playbook", "get_standing_priorities", "set_standing_priorities", "ops_review", "pending_handoffs", "repair_plan", "read_inbox", "site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
+CEO_READ_TOOLS = ("recurring_lessons", "payload_envelope", "nemo_ground_history", "revenue_opportunities", "market_playbooks", "set_active_playbook", "get_standing_priorities", "set_standing_priorities", "ops_review", "pending_handoffs", "repair_plan", "read_inbox", "site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
                   "get_state", "get_market", "get_leaderboard", "get_asset_history", "economics", "get_receipts",
                   "launch_history")
 
