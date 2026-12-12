@@ -535,3 +535,14 @@ class TestTrimSell(unittest.TestCase):
         self.assertEqual(_trim_sell({"kind": "post_market_order", "side": "sell", "quantity": 1.957})["quantity"], 1.956)
         self.assertEqual(_trim_sell({"kind": "post_market_order", "side": "buy", "quantity": 1.957})["quantity"], 1.957)
         self.assertEqual(_trim_sell({"kind": "spot_trade", "quantity": 1.957})["quantity"], 1.957)
+
+
+class TestClampDrain(unittest.TestCase):
+    def test_drain_capped_to_onboard(self):
+        from groundseg.agent.runner import _clamp_drain
+        asms = {"asm-1": {"fuel_lox_t": 8.62, "fuel_lh2_t": 0.2036}}
+        out = _clamp_drain({"kind": "refuel_assembly", "assembly_id": "asm-1", "lox_tonnes": -7.8, "lh2_tonnes": -0.35}, asms)
+        self.assertEqual(out["lox_tonnes"], -7.8)
+        self.assertEqual(out["lh2_tonnes"], -0.199)
+        buy = {"kind": "refuel_assembly", "assembly_id": "asm-1", "lox_tonnes": 5.0}
+        self.assertEqual(_clamp_drain(buy, asms), buy)

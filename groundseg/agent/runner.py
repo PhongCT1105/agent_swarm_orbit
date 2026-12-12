@@ -72,6 +72,30 @@ def _trim_sell(a: dict) -> dict:
     return a
 
 
+def _is_drain(a: dict) -> bool:
+    return (isinstance(a, dict) and a.get("kind") == "refuel_assembly"
+            and any(k.endswith("_tonnes") and isinstance(v, (int, float)) and v < 0 for k, v in a.items()))
+
+
+def _clamp_drain(a: dict, assemblies: dict) -> dict:
+    """A drain planned ticks ago goes stale as a faulted cryo tank boils off ("cannot offload more propellant
+    than currently onboard"): cap each negative amount at 98% of what is onboard now."""
+    if not _is_drain(a):
+        return a
+    asm = assemblies.get(a.get("assembly_id")) if isinstance(assemblies, dict) else None
+    if not isinstance(asm, dict):
+        return a
+    out = dict(a)
+    for k, v in a.items():
+        if k.endswith("_tonnes") and isinstance(v, (int, float)) and v < 0:
+            name = k[: -len("_tonnes")]
+            have = asm.get(f"fuel_{name}_t", asm.get("fuel_xenon_t") if name in ("xe", "xenon") else None)
+            if isinstance(have, (int, float)):
+                cap = math.floor(max(0.0, have) * 0.98 * 1000) / 1000
+                out[k] = -min(-v, cap)
+    return out
+
+
 class OutboxDispatcher:
     def __init__(self, store: Store, client: SpaceRaceClient, live: bool, company_id: str, stop_file: Path,
                  token: str = ""):
@@ -80,6 +104,12 @@ class OutboxDispatcher:
 
     def dispatch(self, cycle_id: str, batch_index: int, actions: List[dict], intent: str) -> dict:
         actions = [_trim_sell(a) for a in actions]
+        if self.live and any(_is_drain(a) for a in actions):
+            try:
+                asms = (self.client.telemetry_compact() or {}).get("assemblies") or {}
+                actions = [_clamp_drain(a, asms) for a in actions]
+            except Exception:
+                log.exception("drain clamp: telemetry read failed; sending as planned")
         key = f"{self.company_id}-{cycle_id}-b{batch_index}"[:120]
         if self.stop_file.exists():
             return {"status": "stopped", "idempotency_key": key, "response": None}
