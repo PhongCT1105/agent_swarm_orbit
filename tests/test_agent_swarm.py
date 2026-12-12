@@ -551,3 +551,11 @@ class TestAutopilotRespectsRepack(unittest.TestCase):
         r.state, r.store, r.handoff, r.repair = St(), Store(), H(), None
         kits = [a["kit_id"] for _, acts in r._autopilot_actions() for a in acts]
         self.assertEqual(kits, ["kit-1"])
+
+
+class TestTrimSell(unittest.TestCase):
+    def test_sell_quantity_trimmed_down(self):
+        from groundseg.agent.runner import _trim_sell
+        self.assertEqual(_trim_sell({"kind": "post_market_order", "side": "sell", "quantity": 1.957})["quantity"], 1.956)
+        self.assertEqual(_trim_sell({"kind": "post_market_order", "side": "buy", "quantity": 1.957})["quantity"], 1.957)
+        self.assertEqual(_trim_sell({"kind": "spot_trade", "quantity": 1.957})["quantity"], 1.957)

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import json
+import math
 import os
 import re
 import time
@@ -62,6 +63,15 @@ def load_anthropic_key(env_path: Path = ROOT / ".env") -> None:
             return
 
 
+def _trim_sell(a: dict) -> dict:
+    """Selling the whole displayed stock fails on float rounding ("need 1.96t, have 1.96t"): trim 1 kg, round down."""
+    if isinstance(a, dict) and a.get("kind") == "post_market_order" and a.get("side") == "sell":
+        q = a.get("quantity")
+        if isinstance(q, (int, float)) and q > 0.002:
+            return dict(a, quantity=math.floor((float(q) - 0.001) * 1000) / 1000)
+    return a
+
+
 class OutboxDispatcher:
     def __init__(self, store: Store, client: SpaceRaceClient, live: bool, company_id: str, stop_file: Path,
                  token: str = ""):
@@ -69,6 +79,7 @@ class OutboxDispatcher:
         self.company_id, self.stop_file, self.token = company_id, stop_file, token
 
     def dispatch(self, cycle_id: str, batch_index: int, actions: List[dict], intent: str) -> dict:
+        actions = [_trim_sell(a) for a in actions]
         key = f"{self.company_id}-{cycle_id}-b{batch_index}"[:120]
         if self.stop_file.exists():
             return {"status": "stopped", "idempotency_key": key, "response": None}
