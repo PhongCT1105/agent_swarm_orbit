@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
 from .gate import GateContext, PolicyGate
-from .llm import MODEL, AgentRun, AgentTool, run_agent
+from .llm import MODEL, AgentRun, AgentTool, model_for, run_agent
 from .memory import AgentMemory
 from .org import BY_KEY, CEO_LLM_CAP_USD, CEO_READ_TOOLS, DEPARTMENTS, TOTAL_LLM_CAP_USD, Department
 
@@ -452,12 +452,15 @@ class Organization:
                 f"ACTIONS YOU OWN: {owned}\n{routine}\n")
 
     # ------------------------------------------------------------------ running
+    def _model(self, who: str) -> str:
+        return model_for(who, self.model)
+
     def _on_cost(self, who: str, cycle_id: str):
         def cb(cost: float, usage: Any) -> None:
             def g(n):
                 return int(getattr(usage, n, 0) or 0)
             with self.lock:
-                self.memory.record_llm_usage(f"{cycle_id}:{who}", self.model, g("input_tokens"), g("output_tokens"),
+                self.memory.record_llm_usage(f"{cycle_id}:{who}", self._model(who), g("input_tokens"), g("output_tokens"),
                                              g("cache_read_input_tokens"), g("cache_creation_input_tokens"), cost)
                 self.memory.record_department_llm(who, cost)
         return cb
@@ -472,7 +475,7 @@ class Organization:
             return AgentRun(agent=d.key, stop_reason="llm_cap")
         return run_agent(self.client, agent=d.key, system=self._system(d),
                          user=self._department_brief(d, digest, cycle_id, trigger),
-                         tools=self._department_tools(d, cycle_id, tick), model=self.model, effort=d.effort,
+                         tools=self._department_tools(d, cycle_id, tick), model=self._model(d.key), effort=d.effort,
                          max_turns=20 if d.effort == "high" else 14, on_cost=self._on_cost(d.key, cycle_id))
 
     def run_ceo(self, digest: str, cycle_id: str, tick: Optional[int], trigger: str) -> AgentRun:
@@ -484,7 +487,7 @@ class Organization:
                 f"=== PENDING PROPOSALS ===\n{json.dumps(self._pending(), default=str)[:15000]}\n\n"
                 f"=== MEMOS TO CEO ===\n{json.dumps([{k: m.get(k) for k in ('from_dept', 'body')} for m in memos], default=str)[:6000]}\n")
         return run_agent(self.client, agent="ceo", system=f"{self.charter}\n{CEO_ROLE}\n", user=user,
-                         tools=self._ceo_tools(cycle_id, tick), model=self.model, effort="high", max_turns=16,
+                         tools=self._ceo_tools(cycle_id, tick), model=self._model("ceo"), effort="high", max_turns=16,
                          on_cost=self._on_cost("ceo", cycle_id))
 
     def run_cycle(self, tick: Optional[int], trigger: str, due: List[str], run_ceo: bool = True) -> CycleOutcome:

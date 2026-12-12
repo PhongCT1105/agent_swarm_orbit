@@ -25,6 +25,29 @@ MODEL = os.environ.get("SWARM_MODEL", "claude-opus-5-5")
 if MODEL not in MODEL_PRICES:
     raise SystemExit(f"SWARM_MODEL={MODEL!r} has no price entry; known: {', '.join(MODEL_PRICES)}")
 PRICES_PER_MTOK = MODEL_PRICES[MODEL]
+
+
+def _overrides() -> Dict[str, str]:
+    """$SWARM_MODEL_OVERRIDES, e.g. "ceo=claude-fable-5-2,engineering=claude-fable-5-2": per-agent models,
+    so routine departments can run on a cheaper model than the CEO."""
+    out: Dict[str, str] = {}
+    for part in (os.environ.get("SWARM_MODEL_OVERRIDES") or "").split(","):
+        if "=" in part:
+            k, v = (x.strip() for x in part.split("=", 1))
+            if v not in MODEL_PRICES:
+                raise SystemExit(f"SWARM_MODEL_OVERRIDES: {v!r} has no price entry; known: {', '.join(MODEL_PRICES)}")
+            out[k] = v
+    return out
+
+
+MODEL_OVERRIDES = _overrides()
+
+
+def model_for(agent: str, default: str = MODEL) -> str:
+    """Model for one agent key (a department key, 'ceo', or a supervisor 'sup:...'/'flt:...')."""
+    if agent in MODEL_OVERRIDES:
+        return MODEL_OVERRIDES[agent]
+    return MODEL_OVERRIDES.get(agent.split(":", 1)[0] + ":*", default)
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 MAX_TOOL_RESULT_CHARS = 20_000
 
@@ -48,10 +71,10 @@ class AgentRun:
     finished: bool = False
 
 
-def usage_cost(usage: Any) -> float:
+def usage_cost(usage: Any, model: Optional[str] = None) -> float:
     def g(name: str) -> int:
         return int(getattr(usage, name, 0) or 0)
-    p = PRICES_PER_MTOK
+    p = MODEL_PRICES.get(model, PRICES_PER_MTOK) if model else PRICES_PER_MTOK
     return (g("input_tokens") * p["input"] + g("output_tokens") * p["output"]
             + g("cache_read_input_tokens") * p["cache_read"]
             + g("cache_creation_input_tokens") * p["cache_write"]) / 1_000_000
@@ -160,7 +183,7 @@ def run_agent(client: Any, *, agent: str, system: str, user: str, tools: List[Ag
         except json.JSONDecodeError as e:
             run.stop_reason = "invalid_json"; log.error("%s produced invalid tool JSON: %s", agent, e); break
 
-        cost = usage_cost(getattr(resp, "usage", None))
+        cost = usage_cost(getattr(resp, "usage", None), model)
         run.cost_usd += cost
         if on_cost:
             on_cost(cost, getattr(resp, "usage", None))

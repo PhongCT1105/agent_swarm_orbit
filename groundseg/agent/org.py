@@ -20,6 +20,7 @@ directly through the gate.
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from typing import Dict, List
 
@@ -216,11 +217,21 @@ def action_owners() -> Dict[str, List[str]]:
     return out
 
 
+def cadence_mult() -> float:
+    """$SWARM_CADENCE_MULT stretches every cadence (2 = convene half as often) to save LLM spend.
+    Alerts still wake the departments that wake on alerts."""
+    try:
+        return max(1.0, float(os.environ.get("SWARM_CADENCE_MULT", "1")))
+    except ValueError:
+        return 1.0
+
+
 def due_departments(tick: int, last_run: Dict[str, int], alert: bool) -> List[str]:
     """Departments whose cadence has elapsed (or that wake on alerts)."""
     due = []
+    mult = cadence_mult()
     for d in DEPARTMENTS:
         last = last_run.get(d.key)
-        if last is None or tick - last >= d.cadence_ticks or (alert and d.wake_on_alert):
+        if last is None or tick - last >= d.cadence_ticks * mult or (alert and d.wake_on_alert):
             due.append(d.key)
     return due

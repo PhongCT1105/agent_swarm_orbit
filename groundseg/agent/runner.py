@@ -20,7 +20,7 @@ from ..db import Store
 from .costs import CostContext, estimate_batch_cost
 from .gate import GateConfig, GateContext, PolicyGate
 from .memory import AgentMemory
-from .org import DEPARTMENTS, due_departments
+from .org import DEPARTMENTS, cadence_mult, due_departments
 from .schema import ActionSchema
 
 log = logging.getLogger("groundseg.agent.runner")
@@ -790,7 +790,7 @@ class OrgRunner:
                 log.info("spawned supervisor %s for %s", k, sorted(d.scope_assets))
             self.org.departments[k] = d
             last = self.last_run.get(k)
-            if last is None or tick - last >= d.cadence_ticks or alert:
+            if last is None or tick - last >= d.cadence_ticks * cadence_mult() or alert:
                 due.append(k)
         return due
 
