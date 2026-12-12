@@ -20,6 +20,17 @@ def _q(con, sql, args=()):
     return [dict(r) for r in con.execute(sql, args)]
 
 
+def _mode() -> str:
+    try:
+        cmd = subprocess.run(["systemctl", "show", "nemo-swarm", "-p", "ExecStart", "--value"],
+                             capture_output=True, text=True, timeout=5).stdout
+    except Exception:
+        cmd = ""
+    if "--live" in cmd:
+        return "LIVE (swarm acts in the game within gate limits: $500k cash floor, $450k/cycle, $600k/hour)"
+    return "DRY-RUN (swarm proposes; nothing is sent to the game)"
+
+
 def status() -> dict:
     hit = _cache.get("status")
     if hit and time.time() - hit[0] < 5:
@@ -58,7 +69,7 @@ def status() -> dict:
     out = {
         "company": {"id": COMPANY_ID, "name": "Nemo", "home": "earth_reykjavik", "leaderboard": us,
                     "companies_ranked": rank_of},
-        "mode": "DRY-RUN (swarm proposes; nothing is sent to the game)",
+        "mode": _mode(),
         "tick": pulse.get("tick"), "cash_usd": pulse.get("cash"), "debt_usd": pulse.get("credit_debt"),
         "revenue_usd": {"beamed_power": pulse.get("beamed_power_revenue_usd"),
                         "orbital_compute": pulse.get("orbital_compute_revenue_usd")},

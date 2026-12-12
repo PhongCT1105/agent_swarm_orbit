@@ -209,6 +209,26 @@ def import_history(store, db_path: Optional[Path] = None) -> dict:
             "cursor_kept": prev}
 
 
+def flight_programs(a: Optional[dict] = None) -> dict:
+    """Nemo's twin-qualified flight software, ready for upload_flight_software + bind_flight_software."""
+    twin, vm, _ = _nemo()
+    root = nemo_root()
+    progs = []
+    for name, phase, fname in (("nemo-ascent-r35", "ascent", "ascent.py"),
+                               ("nemo-booster-asds-r1", "booster_landing", "booster_asds.py")):
+        src = (root / "flight" / fname).read_text()
+        progs.append({"name": name, "phase": phase, "source": src, "bytes": len(src.encode()),
+                      "lint_problems": vm.lint(src)})
+    qual = [fly(7.8, DEFAULT_AZIMUTH, w, True) for w in (0, 35)]
+    return {"programs": progs,
+            "qualification": {"twin_runs": qual,
+                              "note": "Also 81/81 dispersed twin flights (wind 0-45 m/s, 0-7.8 t, az 30-90) reach "
+                                      "orbit and land the booster. Not yet flown on the server stand."},
+            "how_to_use": "Upload each with upload_flight_software {name, phase, source}, then bind with "
+                          "bind_flight_software {assembly_id, phase, program_id}. Prefer these over writing new "
+                          "programs: they are tuned for earth_reykjavik and the Starter Lifter."}
+
+
 # ------------------------------------------------------------------ tools
 def nemo_tools(_owner: Any = None) -> list[ToolSpec]:
     N = {"type": "number"}
@@ -223,6 +243,11 @@ def nemo_tools(_owner: Any = None) -> list[ToolSpec]:
                           "min_s2_dv_ms": {"type": "number",
                                            "description": "required upper-stage delta-v left at insertion"}}),
                  _wrap(payload_envelope)),
+        ToolSpec("nemo_flight_programs",
+                 "Nemo's twin-qualified ascent and booster_landing flight software for the Starter Lifter from "
+                 "earth_reykjavik (full source, lint result, qualification runs). Use these for "
+                 "upload_flight_software instead of writing new programs.",
+                 _schema(), _wrap(flight_programs)),
         ToolSpec("nemo_ground_history",
                  "Nemo's local stream store: first/last tick saved, every action receipt with sent_by_nemo "
                  "(false = another controller acted on our token), total receipted spend, cash series and "

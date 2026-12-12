@@ -95,7 +95,7 @@ class WiringTest(unittest.TestCase):
 
     def test_tool_specs(self):
         names = [t.name for t in nb.nemo_tools()]
-        self.assertEqual(names, ["payload_envelope", "nemo_ground_history"])
+        self.assertEqual(names, ["payload_envelope", "nemo_flight_programs", "nemo_ground_history"])
 
 
 @unittest.skipUnless(HAVE_NEMO, "Nemo ground segment not present next to the repo")

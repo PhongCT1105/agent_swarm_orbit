@@ -76,7 +76,7 @@ ENGINEERING = Department(
     owned_actions=frozenset({"register_blueprint", "design_parametric_vehicle", "upload_flight_software",
                              "bind_flight_software", "upload_site_autonomy", "delete_site_autonomy",
                              "delete_blueprint", "delete_flight_software"}),
-    read_tools=("payload_envelope", "nemo_ground_history", "thermal_power_check", "preflight_checklist", "project_economics", "get_signals", "get_state", "get_catalog", "get_asset_history", "get_events", "get_receipts", "read_docs",
+    read_tools=("nemo_flight_programs", "payload_envelope", "nemo_ground_history", "thermal_power_check", "preflight_checklist", "project_economics", "get_signals", "get_state", "get_catalog", "get_asset_history", "get_events", "get_receipts", "read_docs",
                 "get_action_schema", "validate_program", "economics"),
     effort="high", cadence_ticks=40, llm_cap_usd=22.0,
 )
@@ -101,7 +101,7 @@ LAUNCH = Department(
     owned_actions=frozenset({"build_assembly", "refuel_assembly", "launch_transit", "deploy_kit", "transfer_cargo",
                              "transfer_propellant", "earth_surface_transfer", "dock_assemblies",
                              "undock_assembly", "spot_trade"}),
-    read_tools=("payload_envelope", "repair_plan", "pending_handoffs", "site_report", "preflight_checklist", "thermal_power_check", "project_economics", "milestone_status", "plan_launch", "launch_window", "launch_history", "get_state", "get_catalog", "get_receipts",
+    read_tools=("nemo_flight_programs", "payload_envelope", "repair_plan", "pending_handoffs", "site_report", "preflight_checklist", "thermal_power_check", "project_economics", "milestone_status", "plan_launch", "launch_window", "launch_history", "get_state", "get_catalog", "get_receipts",
                 "get_events", "solve_azimuth", "plan_transfer", "get_action_schema", "get_market", "get_safety_status"),
     effort="medium", cadence_ticks=40, llm_cap_usd=18.0,
 )
@@ -204,7 +204,7 @@ DEPARTMENTS: List[Department] = [MARKET, ENGINEERING, LAUNCH, OPS, TREASURY, BIZ
 BY_KEY: Dict[str, Department] = {d.key: d for d in DEPARTMENTS}
 
 CEO_LLM_CAP_USD = TOTAL_LLM_CAP_USD - sum(d.llm_cap_usd for d in DEPARTMENTS)   # 35.0
-CEO_READ_TOOLS = ("payload_envelope", "nemo_ground_history", "revenue_opportunities", "market_playbooks", "set_active_playbook", "get_standing_priorities", "set_standing_priorities", "ops_review", "pending_handoffs", "repair_plan", "read_inbox", "site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
+CEO_READ_TOOLS = ("nemo_flight_programs", "payload_envelope", "nemo_ground_history", "revenue_opportunities", "market_playbooks", "set_active_playbook", "get_standing_priorities", "set_standing_priorities", "ops_review", "pending_handoffs", "repair_plan", "read_inbox", "site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
                   "get_state", "get_market", "get_leaderboard", "get_asset_history", "economics", "get_receipts",
                   "launch_history")
 
