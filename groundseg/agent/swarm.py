@@ -431,6 +431,14 @@ class Organization:
                 continue
         return None
 
+    def _lessons_for(self, dept: str) -> str:
+        try:
+            from .lessonindex import lessons_text
+            return lessons_text(self.memory, dept, limit=8)
+        except Exception:
+            log.exception("lesson selection failed")
+            return ""
+
     def _core_keys(self) -> List[str]:
         """Capital-holding departments (field supervisors hold no budget)."""
         return [k for k in self.departments if not k.startswith(("sup:", "flt:"))]
@@ -443,7 +451,8 @@ class Organization:
                 f"=== YOUR DEPARTMENT ===\nBudget (capex authority): ${self.memory.department_budget(d.key):,.0f}\n"
                 f"Petty cash this cycle: ${d.petty_cash_per_cycle - self._petty_spent.get(d.key, 0.0):,.0f}\n"
                 f"Your recent proposals: {json.dumps(mine, default=str)}\n"
-                f"Memos to you (newest first): {json.dumps([{k: m.get(k) for k in ('from_dept', 'body')} for m in memos], default=str)}\n")
+                f"Memos to you (newest first): {json.dumps([{k: m.get(k) for k in ('from_dept', 'body')} for m in memos], default=str)}\n"
+                f"{self._lessons_for(d.key)}\n")
 
     def _system(self, d: Department) -> str:
         routine = ROUTINE_NOTE.format(petty=d.petty_cash_per_cycle) if d.petty_cash_per_cycle > 0 else NO_ROUTINE_NOTE
@@ -482,7 +491,8 @@ class Organization:
         user = (f"CYCLE {cycle_id} (trigger: {trigger})\n\n=== COMPANY STATE ===\n{digest}\n\n"
                 f"=== DEPARTMENT BUDGETS ===\n{json.dumps(self._budgets())}\n\n"
                 f"=== PENDING PROPOSALS ===\n{json.dumps(self._pending(), default=str)[:15000]}\n\n"
-                f"=== MEMOS TO CEO ===\n{json.dumps([{k: m.get(k) for k in ('from_dept', 'body')} for m in memos], default=str)[:6000]}\n")
+                f"=== MEMOS TO CEO ===\n{json.dumps([{k: m.get(k) for k in ('from_dept', 'body')} for m in memos], default=str)[:6000]}\n"
+                f"{self._lessons_for('ceo')}\n")
         return run_agent(self.client, agent="ceo", system=f"{self.charter}\n{CEO_ROLE}\n", user=user,
                          tools=self._ceo_tools(cycle_id, tick), model=self.model, effort="high", max_turns=16,
                          on_cost=self._on_cost("ceo", cycle_id))

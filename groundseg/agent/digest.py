@@ -242,12 +242,7 @@ def build_digest(state: GameState, memory) -> str:
             lines.append(_decision_line(d))
     lessons = _safe(memory.lessons) or []
     lines.append("")
-    lines.append("Active lessons:" if lessons else "Active lessons: none")
-    for les in lessons:
-        lid = getattr(les, "id", None)
-        text = getattr(les, "text", les)
-        ev = getattr(les, "evidence", "")
-        lines.append(f"- [L{lid}] {text}{f' (evidence: {ev})' if ev else ''}")
+    lines.append(f"Lessons: {len(lessons)} active; your department's most relevant ones are in YOUR DEPARTMENT below.")
 
     marker = "\n...[truncated; use the read tools for detail]"
     budget = MAX_DIGEST_CHARS - 1

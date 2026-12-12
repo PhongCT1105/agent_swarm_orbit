@@ -220,7 +220,9 @@ class DigestTest(_Base):
         self.assertIn("1,275,967", digest)
         self.assertIn("asm-37735", digest)
         self.assertIn("asm-37810", digest)
-        self.assertIn("Orbital compute is oversupplied", digest)
+        self.assertIn("Lessons: 1 active", digest)          # lessons now go per department, not in the shared digest
+        from groundseg.agent.lessonindex import lessons_text
+        self.assertIn("Orbital compute is oversupplied", lessons_text(memory, "treasury") + lessons_text(memory, "ceo"))
         self.assertIn(str(MATCH_END_TICK - 1002), digest)
         self.assertIn("beamed_energy", digest)
         self.assertIn("asm hot", digest)
