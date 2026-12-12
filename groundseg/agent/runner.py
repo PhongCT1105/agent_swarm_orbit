@@ -228,6 +228,11 @@ class OrgRunner:
     def extra_tools(self) -> List[Any]:
         tools: List[Any] = []
         try:
+            from .review import review_tools
+            tools += review_tools(self)
+        except Exception:
+            log.exception("review tools unavailable")
+        try:
             from .supervisors import site_tools
             tools += site_tools(self.state, self.launch, self.signals)
         except Exception:
@@ -292,6 +297,13 @@ class OrgRunner:
                         "purchase; off-Earth unpowered infra 0.88x x health; launch propellant and expended stages are sunk.")
         except Exception:
             log.exception("nev split failed")
+        try:
+            from .review import priorities_text
+            pt = priorities_text(self.store)
+            if pt:
+                parts.insert(1, pt)
+        except Exception:
+            log.exception("priorities line failed")
         try:
             m = self._money_text()
             if m:

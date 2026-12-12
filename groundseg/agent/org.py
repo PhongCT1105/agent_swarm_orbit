@@ -167,11 +167,39 @@ EXPLORATION = Department(
     effort="medium", cadence_ticks=60, llm_cap_usd=13.0,
 )
 
-DEPARTMENTS: List[Department] = [MARKET, ENGINEERING, LAUNCH, OPS, TREASURY, BIZDEV, EXPLORATION]
+REVIEW = Department(
+    key="review", name="Strategy Review (Chief of Staff)",
+    mission="Keep the company's strategy current from its own evidence. Every run: call ops_review, read the worst "
+            "findings (fast or accelerating wear, scarce repair inputs, controllers fighting over one asset, recurring "
+            "failed actions, idle hardware, falling income, scale-up economics), then (1) rewrite the STANDING "
+            "PRIORITIES with set_standing_priorities: 3-6 short imperative lines, most valuable first, each naming the "
+            "owner department and a measurable target; (2) post ONE memo to the CEO with the single decision you want "
+            "this cycle (with numbers), and memos to the owning departments for anything operational; (3) record a "
+            "lesson when a pattern repeats. Do not repeat priorities that are done; drop them. Then finish.",
+    skills="Score = cash + escrow + 0.8 x fleet cost x health + 0.88 x off-Earth infra cost x health + pads + inventory "
+           "- debt. Buying hardware always lowers the score at once (fuel and expended stages count $0); only revenue "
+           "and local fabrication raise it. The leader (~$48M) is ~$41M cash from operations and only ~$7M hardware. "
+           "Beamed power: a healthy SunSat at LEO earns ~$460/tick (1.47 MWh x ~$314/MWh), output scales with health; "
+           "extra satellites barely move the price (ten more cut it ~4.5%), so each one launched in the next hour is "
+           "worth ~$2-2.8M gross by match end if kept healthy. Wear rises steeply with bus temperature: above ~315 K "
+           "it runs 4-10x the base rate, so heat control (duty_cycle, radiators) is worth more than a repair. Repairs "
+           "(+25% each) need a co-located fabricator plus ~0.8 t structural_parts + 0.15 t avionics + 15 kWh; "
+           "fabricate_parts turns 1.4 t metals + 0.3 t silicon into 1.25 t parts; step_site auto_repair/repair_kw "
+           "automate repairs on site. Zero-g manufacturing (shipyard_core recipes, e.g. zero_g_biopharma ~6.8x input "
+           "value) has no supplier yet but is unproven: test one small batch before committing. Inter-team market is "
+           "thin (5 of 74 teams ever completed a contract); do not count on selling services.",
+    owned_actions=frozenset(),
+    read_tools=("ops_review", "set_standing_priorities", "get_standing_priorities", "repair_plan", "site_report",
+                "pending_handoffs", "estimate_beamed_revenue", "project_economics", "nev_breakdown",
+                "milestone_status", "get_signals", "get_receipts", "match_phase", "get_track_record"),
+    effort="medium", cadence_ticks=50, llm_cap_usd=12.0,
+)
+
+DEPARTMENTS: List[Department] = [MARKET, ENGINEERING, LAUNCH, OPS, TREASURY, BIZDEV, EXPLORATION, REVIEW]
 BY_KEY: Dict[str, Department] = {d.key: d for d in DEPARTMENTS}
 
 CEO_LLM_CAP_USD = TOTAL_LLM_CAP_USD - sum(d.llm_cap_usd for d in DEPARTMENTS)   # 35.0
-CEO_READ_TOOLS = ("pending_handoffs", "repair_plan", "read_inbox", "site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
+CEO_READ_TOOLS = ("get_standing_priorities", "set_standing_priorities", "ops_review", "pending_handoffs", "repair_plan", "read_inbox", "site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
                   "get_state", "get_market", "get_leaderboard", "get_asset_history", "economics", "get_receipts",
                   "launch_history")
 
