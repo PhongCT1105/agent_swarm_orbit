@@ -1,0 +1,13 @@
+[Unit]
+Description=Nemo read-only status page (port 8080)
+After=network-online.target
+
+[Service]
+User=@USER@
+WorkingDirectory=/opt/nemo/agent_swarm_orbit
+ExecStart=/usr/bin/python3 deploy/azure/status_server.py --db data/groundseg.sqlite3 --port 8080
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
