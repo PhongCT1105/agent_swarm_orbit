@@ -219,3 +219,13 @@ class ToolTest(_Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSpotOffEarth(unittest.TestCase):
+    def test_spot_trade_off_earth_blocked_on_earth_allowed(self):
+        from groundseg.agent.lessonrules import check_actions
+        r = check_actions([{"kind": "spot_trade", "node_id": "leo_return", "commodity": "lox", "delta_tonnes": 21}], None)
+        self.assertEqual(len(r), 1)
+        self.assertIn("post_market_order", r[0])
+        self.assertEqual(check_actions([{"kind": "spot_trade", "node_id": "earth_wallops", "commodity": "lox",
+                                         "delta_tonnes": 21}], None), [])

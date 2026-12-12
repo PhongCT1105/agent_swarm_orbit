@@ -237,6 +237,7 @@ def check_actions(actions: Iterable[dict], state: Any) -> list[str]:
       (b) set_policy duty_cycle must be a number in [0, 1];
       (c) refuel_assembly at an orbital node needs propellant there: the requested commodities in node
           inventory, or a co-located from_assembly_id that has fuel.
+      (d) spot_trade works only at Earth spaceports; off Earth, trade with players instead.
     Never raises."""
     reasons: list[str] = []
     try:
@@ -297,6 +298,10 @@ def check_actions(actions: Iterable[dict], state: Any) -> list[str]:
                     reasons.append(block)
                 else:
                     refueled.add(aid)
+            elif kind == "spot_trade" and a.get("node_id") and not _on_earth(a.get("node_id")):
+                reasons.append(f"{tag}: the NPC spot market exists only at Earth spaceports, not at "
+                               f"{a.get('node_id')}. There, buy from players with post_market_order (side buy), "
+                               f"buy_depot_fuel, or propose_p2p_contract; or carry the propellant up from Earth")
             elif kind == "launch_transit":
                 aid = str(a.get("assembly_id") or "")
                 node = node_of(aid)
