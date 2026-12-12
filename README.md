@@ -15,6 +15,20 @@ The agents now run as a **Nenya team**. Nenya, the harness from Durable Intellig
 | Steps held for a human Go Ahead | Any single spend over $150k |
 | Undo, rewind, one feed of every agent | Audit and recovery of every decision |
 
+### Durable Intelligence API (live)
+
+SpaceY is registered in its own Durable Intelligence project, over the API:
+
+| Piece | Status |
+|---|---|
+| Undertaking "SpaceY autonomous space company" (`swarm_run`) | Running. Every action is recorded as an effect on it. |
+| Action check (`POST /v1/actions/check`) | **Live.** Every action batch is checked online before our own prechecks, safety layer, gate and dispatcher (`groundseg/agent/durable.py`, `DurableGate`). |
+| Rules: $500k reserve and a $150k hold, launch safety, role boundaries | Registered as `enforce`. They block once Durable compiles them; compilation returned a server error during the event. |
+| Agents: spacey-ceo, spacey-ops, spacey-launch, spacey-treasury | Registered (self-hosted, Claude Opus 5.5). |
+| Anthropic wire proxy | Supported with `DI_PROXY=1` (`durable_anthropic_client`). The upstream was down during the event, so model calls went directly to Anthropic. |
+
+Credentials come from `.env` (`DURABLE_API_URL`, `DURABLE_API_KEY`, `DI_PROJECT_ID`, `DI_UNDERTAKING_ID`) and are never logged or committed.
+
 `groundseg` is the tool layer the agents call (`python -m groundseg fleet ...`):
 
 - `brief <role>`: the situation, the role's mission, its 8 most relevant lessons, and memos to it
