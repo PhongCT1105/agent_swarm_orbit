@@ -4,6 +4,26 @@ An autonomous swarm that designs vehicles, writes flight software, launches, ope
 shared Space Race world. It runs from a persistent ground segment and needs no human in the loop after
 `--live`.
 
+## Runs on Nenya (Durable Intelligence)
+
+The agents now run as a **Nenya team**. Nenya, the harness from Durable Intelligence, sits under Claude Code agents and keeps them on the rules for the whole job.
+
+| Nenya provides | How SpaceY uses it |
+|---|---|
+| Agents and a team with a lead | `spacey-ceo` (lead), `spacey-ops`, `spacey-launch`, `spacey-treasury`, all Claude (Opus 5.5) working in this repo |
+| Guardrails kept for the whole job | Cash floor $500k, a spend cap per 240-tick window, no launch without fuel at 6:1 and a SECO-qualified ascent program, each agent stays in its own lane, no secrets anywhere |
+| Steps held for a human Go Ahead | Any single spend over $150k |
+| Undo, rewind, one feed of every agent | Audit and recovery of every decision |
+
+`groundseg` is the tool layer the agents call (`python -m groundseg fleet ...`):
+
+- `brief <role>`: the situation, the role's mission, its 8 most relevant lessons, and memos to it
+- `tools <role>` / `tool <name> '{json}'`: read tools (market, repairs, launch windows, NEV, playbooks)
+- `act <role> '<actions>' --why ... --live`: the only action path. It checks role ownership, holds anything over $150k, then runs lesson-derived prechecks, the safety layer, the policy gate and the idempotent outbox dispatcher
+- `memo`, `lesson`, and `reflex` (the deterministic thermal reflex and autopilot)
+
+`CLAUDE.md` is the shared playbook every agent reads.
+
 ## Topology: hub-and-spoke plus blackboard
 
 ```
