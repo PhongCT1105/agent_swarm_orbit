@@ -12,7 +12,7 @@ from typing import Dict, Iterable, List
 
 from .org import Department
 
-SUP_READ_TOOLS = ("site_report", "get_asset_history", "thermal_power_check", "get_events", "get_signals", "get_receipts",
+SUP_READ_TOOLS = ("repair_plan", "pending_handoffs", "site_report", "get_asset_history", "thermal_power_check", "get_events", "get_signals", "get_receipts",
                   "get_forecast", "get_action_schema")
 SUP_CADENCE_TICKS = 20
 SUP_LLM_CAP_USD = 4.0

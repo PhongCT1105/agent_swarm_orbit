@@ -143,6 +143,7 @@ class OrgRunner:
         self.gate = PolicyGate(self.gate_config, self.schema, self._cost_context())
         self.company_label = self._company_label()
         self.signals = self.launch = self.safety = self.strategist = self.forecaster = self.learning = self.milestones = self.finance = self.missionops = None
+        self.handoff = self.comms = self.repair = None
         self._load_extras()
         self.org = org or self._build_org(anthropic_client)
         self.last_tick: Optional[int] = None
@@ -182,6 +183,21 @@ class OrgRunner:
         except Exception:
             log.exception("missionops module unavailable")
         try:
+            from .handoff import Handoff
+            self.handoff = Handoff(self.state)
+        except Exception:
+            log.exception("handoff module unavailable")
+        try:
+            from .comms import CommsDesk
+            self.comms = CommsDesk(self.store, self.state)
+        except Exception:
+            log.exception("comms module unavailable")
+        try:
+            from .repair import RepairPlanner
+            self.repair = RepairPlanner(self.state)
+        except Exception:
+            log.exception("repair module unavailable")
+        try:
             from . import finance as _finance  # noqa: F401  (tools take the GameState)
             self.finance = self.state
         except Exception:
@@ -219,7 +235,8 @@ class OrgRunner:
                  ("safety", "safety_tools", self.safety), ("strategy", "strategy_tools", self.strategist),
                  ("forecast", "forecast_tools", self.forecaster), ("learning", "learning_tools", self.learning),
                  ("milestones", "milestone_tools", self.milestones), ("finance", "finance_tools", self.finance),
-                 ("missionops", "missionops_tools", self.missionops)]
+                 ("missionops", "missionops_tools", self.missionops), ("handoff", "handoff_tools", self.handoff),
+                 ("comms", "comms_tools", self.comms), ("repair", "repair_tools", self.repair)]
         for mod, fn, obj in pairs:
             if obj is None:
                 continue
@@ -274,6 +291,16 @@ class OrgRunner:
                         "purchase; off-Earth unpowered infra 0.88x x health; launch propellant and expended stages are sunk.")
         except Exception:
             log.exception("nev split failed")
+        for mod, fn, obj in (("handoff", "handoff_text", self.handoff), ("comms", "comms_text", self.comms),
+                             ("repair", "repair_text", self.repair)):
+            if obj is None:
+                continue
+            try:
+                txt = getattr(__import__(f"groundseg.agent.{mod}", fromlist=[fn]), fn)(obj)
+                if txt:
+                    parts.append(txt)
+            except Exception:
+                log.exception("%s digest line failed", mod)
         try:
             lim = self.limits.current()
             parts.append("SPENDING LIMITS (CEO-tunable within hard bounds): per-cycle cap ${:,.0f}; per-hour cap ${:,.0f}; "
