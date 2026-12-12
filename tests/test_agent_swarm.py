@@ -1,4 +1,5 @@
 """Offline tests for the swarm organization and runner (scripted fake Claude, temp SQLite)."""
+import threading
 import json
 import tempfile
 import unittest
@@ -439,3 +440,37 @@ class TestSiteManagers(unittest.TestCase):
             self.assertEqual(out["assets"][0]["assembly_id"], "asm-1")
             self.assertEqual(out["money"]["cash"], 5.0)
             self.assertIn("error", tool.handler({}))
+
+
+class TestAutopilot(unittest.TestCase):
+    def _runner(self, tmp, handoff_items, repair_rows):
+        from groundseg.agent.runner import OrgRunner
+        r = OrgRunner.__new__(OrgRunner)
+        r.handoff = SimpleNamespace(pending=lambda: handoff_items)
+        r.repair = SimpleNamespace(plan=lambda: repair_rows)
+        calls = []
+        r.org = SimpleNamespace(lock=threading.RLock(),
+                                execute=lambda cid, dept, acts, why, tick: calls.append((dept, acts, why)) or {"status": "queued"})
+        r.gate = SimpleNamespace(stopped=lambda: False)
+        return r, calls
+
+    def test_autopilot_runs_handoffs_and_repairs_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            items = [{"type": "deploy_kit", "kit_id": "kit-1",
+                      "steps": [{"owner": "launch", "action": {"kind": "deploy_kit", "kit_id": "kit-1", "label": "a"}}],
+                      "followups": [{"owner": "ops", "action": {"kind": "set_policy", "assembly_id": "<created>"}}]},
+                     {"type": "bind", "assembly_id": "asm-2",
+                      "steps": [{"owner": "ops", "action": {"kind": "launch_transit", "assembly_id": "asm-2"}}]}]
+            rows = [{"assembly_id": "asm-3", "health": 0.6, "ready": True,
+                     "action": {"kind": "repair_assembly", "assembly_id": "asm-3"}},
+                    {"assembly_id": "asm-4", "health": 0.9, "ready": True,
+                     "action": {"kind": "repair_assembly", "assembly_id": "asm-4"}}]
+            r, calls = self._runner(tmp, items, rows)
+            r._autopilot(100)
+            kinds = [a["kind"] for _, acts, _ in calls for a in acts]
+            self.assertEqual(kinds, ["deploy_kit", "repair_assembly"])   # no placeholders, no non-routine kinds, healthy skipped
+            self.assertTrue(all(d == "autopilot" for d, _, _ in calls))
+            r._autopilot(105)
+            self.assertEqual(len(calls), 2)                               # deduped within 15 ticks
+            r._autopilot(120)
+            self.assertEqual(len(calls), 4)

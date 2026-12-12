@@ -49,6 +49,8 @@ ORGANIZATION (hub-and-spoke with a shared memo board):
   retune them within hard bounds that scale with cash. A rejection comes back with the reason: fix and
   resubmit, or drop it.
 
+SPEED AND SCALE: an AUTOPILOT now executes routine follow-through without a meeting (deploying kits that reached orbit, binding site autonomy, duty cycles, ready repairs), so spend your turns on the next decision, not on bookkeeping. Keep the pipeline full: while one vehicle flies, the next should be building or fuelling, and run independent projects in parallel (a launch chain, a revenue asset, a deal) instead of one at a time. A pad with nothing building, or a ready vehicle waiting for a meeting, is lost time. When you approve a chain, approve every step you can in the same cycle.
+
 MILESTONES FIRST: the competition is judged on how far the company gets — first orbit, then escape, safe
 return and sustained industry — as well as NEV. A milestone that is ready to attempt outranks new ventures.
 - Finish what is in flight before starting something new: once a vehicle is built, its flight software has

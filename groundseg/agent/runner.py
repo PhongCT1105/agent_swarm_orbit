@@ -126,6 +126,7 @@ class OrgRunner:
                  org: Any = None, state: Any = None, memory: Optional[AgentMemory] = None,
                  gate_config: Optional[GateConfig] = None, anthropic_client: Any = None):
         self.cfg, self.store, self.live = cfg, store, live
+        self.background_cycles = False   # run() turns this on: meetings never block reflexes/autopilot
         self.client = client or SpaceRaceClient(cfg)
         self.memory = memory or AgentMemory(store)
         self.memory.seed_default_lessons()
@@ -530,23 +531,107 @@ class OrgRunner:
                                         None, "reflex")
         return actions
 
+    AUTOPILOT_KINDS = frozenset({"deploy_kit", "bind_site_autonomy", "set_policy", "repair_assembly"})
+    AUTOPILOT_REPAIR_BELOW = 0.75
+
+    def _autopilot_actions(self) -> List[tuple]:
+        """Deterministic follow-through that needs no judgement: pending handoffs (deploy a kit that reached
+        orbit, bind site autonomy, set duty cycle) and ready repairs. Returns [(reason, [actions])]."""
+        out: List[tuple] = []
+        if self.handoff is not None:
+            try:
+                for it in self.handoff.pending():
+                    acts = [s["action"] for s in it.get("steps") or [] if isinstance(s.get("action"), dict)]
+                    acts = [x for x in acts if x.get("kind") in self.AUTOPILOT_KINDS
+                            and "<" not in json.dumps(x)]
+                    if acts:
+                        out.append((f"handoff {it.get('type')} {it.get('assembly_id') or it.get('kit_id')}", acts))
+            except Exception:
+                log.exception("autopilot handoff scan failed")
+        if self.repair is not None:
+            try:
+                for r in self.repair.plan():
+                    act = r.get("action")
+                    if (r.get("ready") and isinstance(act, dict) and act.get("kind") == "repair_assembly"
+                            and (r.get("health") or 1) < self.AUTOPILOT_REPAIR_BELOW):
+                        out.append((f"repair {r.get('assembly_id')} at {r.get('health'):.2f}", [act]))
+            except Exception:
+                log.exception("autopilot repair scan failed")
+        return out
+
+    def _autopilot(self, tick: int) -> List[dict]:
+        if self.gate.stopped():
+            return []
+        sent: List[dict] = []
+        recent = getattr(self, "_auto_sent", {})
+        self._auto_sent = {k: t for k, t in recent.items() if tick - t < 15}
+        for reason, acts in self._autopilot_actions():
+            key = json.dumps(acts, sort_keys=True)
+            if key in self._auto_sent:
+                continue
+            self._auto_sent[key] = tick
+            with self.org.lock:
+                res = self.org.execute(f"auto{tick}", "autopilot", acts, f"AUTOPILOT: {reason}", tick)
+            log.info("autopilot %s -> %s", reason, res.get("status") if isinstance(res, dict) else res)
+            sent += acts
+        return sent
+
+    def _cycle_running(self) -> bool:
+        f = getattr(self, "_cycle_future", None)
+        return f is not None and not f.done()
+
+    def _harvest_cycle(self) -> Any:
+        f = getattr(self, "_cycle_future", None)
+        if f is None or not f.done():
+            return None
+        self._cycle_future = None
+        try:
+            return f.result()
+        except Exception:
+            log.exception("background cycle crashed")
+            return None
+
     def tick_once(self) -> dict:
         tick = self.state.tick()
-        out: dict = {"tick": tick, "reflex_actions": [], "cycle": None, "trigger": None}
+        out: dict = {"tick": tick, "reflex_actions": [], "cycle": self._harvest_cycle(), "trigger": None}
         if tick is None or tick == self.last_tick:
             return out
         out["reflex_actions"] = self._reflex(tick)
-        reasons = self._triggers(tick)
+        try:
+            out["autopilot_actions"] = self._autopilot(tick)
+        except Exception:
+            log.exception("autopilot failed")
+        if self._cycle_running():  # meetings run in the background; reflexes/autopilot keep going every tick
+            self._pending_reasons = (getattr(self, "_pending_reasons", []) + self._triggers(tick))[-20:]
+            self.last_tick = tick
+            return out
+        reasons = list(dict.fromkeys(getattr(self, "_pending_reasons", []) + self._triggers(tick)))
+        self._pending_reasons = []
+        wake_launch = False
+        try:  # a ready launch wakes Launch (and the CEO, via its proposal) at once, at most every 10 ticks
+            if self._ready_launch() and tick - self.last_run.get("launch", -10**9) >= 10:
+                wake_launch = True
+                reasons.append("ready_launch")
+        except Exception:
+            pass
         alert = any(r.startswith("alert:") or r.startswith("watch:") for r in reasons)
         due = due_departments(tick, self.last_run, alert)
         if reasons and not due:
             due = ["ops", "market"]
+        if wake_launch and "launch" not in due:
+            due.append("launch")
         due += self._due_supervisors(tick, alert)
         if due:
             trigger = ",".join(reasons) or "cadence"
             out["trigger"] = trigger
             log.info("tick %s: convening %s (trigger=%s)", tick, due, trigger)
-            out["cycle"] = self.org.run_cycle(tick, trigger, due)
+            if self.background_cycles:
+                from concurrent.futures import ThreadPoolExecutor
+                if getattr(self, "_cycle_pool", None) is None:
+                    self._cycle_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="cycle")
+                self._cycle_future = self._cycle_pool.submit(self.org.run_cycle, tick, trigger, due)
+            else:
+                out["cycle"] = self.org.run_cycle(tick, trigger, due)
             for k in due:
                 self.last_run[k] = tick
         self.last_tick = tick
@@ -579,6 +664,7 @@ class OrgRunner:
         n = 0
         mode = "LIVE" if self.live else "DRY-RUN"
         log.info("organization runner started (%s); departments: %s", mode, [d.key for d in DEPARTMENTS])
+        self.background_cycles = iters is None
         while iters is None or n < iters:
             try:
                 res = self.tick_once()
