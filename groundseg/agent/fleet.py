@@ -93,8 +93,16 @@ def act(r: Any, role: str, actions: List[dict], why: str, approved: bool) -> dic
     return res if isinstance(res, dict) else {"result": res}
 
 
+def _check_company(r: Any) -> None:
+    pulse = r.store.latest_pulse() or {}
+    home = pulse.get("home_spaceport_id")
+    if home and home != "earth_wallops":
+        raise SystemExit(f"telemetry DB holds another company's stream (home {home}); set GROUNDSEG_DB=data/spacey.sqlite3")
+
+
 def main(args: Any, cfg: Any, store: Any) -> int:
     r = _runner(cfg, store, live=bool(getattr(args, "live", False)))
+    _check_company(r)
     cmd, rest = args.fleet_cmd, list(args.rest or [])
     if cmd == "brief":
         print(brief(r, rest[0] if rest else "ceo"))

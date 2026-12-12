@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import logging
 import sys
 from pathlib import Path
@@ -100,6 +101,9 @@ def main(argv=None) -> int:
 
     if args.cmd in ("azimuth", "transfer", "twin", "sweep", "validate"):
         return _offline(args)
+    if args.cmd == "fleet" and not args.db and not os.environ.get("GROUNDSEG_DB"):
+        # SpaceY's telemetry lives here; the default groundseg.sqlite3 may hold another company's stream.
+        os.environ["GROUNDSEG_DB"] = str(Path(__file__).resolve().parents[1] / "data" / "spacey.sqlite3")
 
     from .db import Store
     cfg = load_config(args.db)

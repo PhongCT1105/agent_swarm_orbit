@@ -149,6 +149,13 @@ class OrgRunner:
         self._load_extras()
         self.org = org or self._build_org(anthropic_client)
         try:
+            from . import durable
+            if durable.configured() and os.environ.get("DI_UNDERTAKING_ID"):
+                self.org.durable_gate = durable.DurableGate(os.environ["DI_UNDERTAKING_ID"])
+                log.info("every action batch is checked by Durable Intelligence rules")
+        except Exception:
+            log.exception("durable gate unavailable")
+        try:
             from .lessonrules import check_actions
             self.org.precheck = lambda acts: check_actions(acts, self.state)
         except Exception:
@@ -542,7 +549,12 @@ class OrgRunner:
         if anthropic_client is None:
             import anthropic
             load_anthropic_key()
-            anthropic_client = anthropic.Anthropic()
+            from . import durable
+            if os.environ.get("DI_PROXY") == "1" and durable.configured():
+                anthropic_client = durable.durable_anthropic_client(os.environ.get("DI_UNDERTAKING_ID"))
+                log.info("LLM calls go through the Durable Intelligence proxy")
+            else:
+                anthropic_client = anthropic.Anthropic()
         return Organization(
             client=anthropic_client, memory=self.memory, gate=self.gate, dispatcher=self.dispatcher,
             read_tools=build_read_tools(self.state, self.memory) + self.extra_tools(), gate_context=self.gate_context,

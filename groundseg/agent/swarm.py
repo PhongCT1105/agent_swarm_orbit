@@ -162,6 +162,22 @@ class Organization:
                 if proposal_id is not None:
                     self.memory.set_proposal_status(proposal_id, "safety_rejected", "; ".join(blocks))
                 return {"_error": True, "status": "rejected_by_safety", "reasons": blocks}
+        durable = getattr(self, "durable_gate", None)
+        if durable is not None:
+            try:
+                dblock = durable.check(actions, dept, tick, {"est_cost_usd": self.estimate_cost(actions),
+                                                            "cash_usd": self.cash_fn()})
+            except Exception:
+                log.exception("durable gate failed")
+                dblock = []
+            if dblock:
+                verdict = {"approved": False, "est_cost": self.estimate_cost(actions), "reasons": dblock,
+                           "flags": ["durable"]}
+                self.memory.record_decision(scope, tick, actions, verdict, rationale, None, None, None,
+                                            "rejected_by_durable")
+                if proposal_id is not None:
+                    self.memory.set_proposal_status(proposal_id, "gate_rejected", "durable: " + "; ".join(dblock))
+                return {"_error": True, "status": "rejected_by_durable", "reasons": dblock}
         precheck = getattr(self, "precheck", None)
         if precheck is not None:
             try:
