@@ -66,6 +66,24 @@ The ground segment is a WebSocket stream ingestor with an SQLite WAL store (`gro
 launch-azimuth solver, a Python-subset VM checker and an RK4 twin (`twin/`), and flight software
 (`flightsw/ascent.py`, `booster_landing.py`). See `GROUND_SEGMENT.md`.
 
+## Nemo bridge (company co-38269, earth_reykjavik)
+
+`groundseg/agent/nemo_bridge.py` connects the swarm to the Nemo ground segment that sits next to this repo
+(`$NEMO_ROOT`, default: the parent folder; its store is `var/ground.db`, override with `$NEMO_DB`). It is
+local and free: no game actions, stands or LLM calls.
+
+- `payload_envelope` tool (Engineering, Launch, Exploration, CEO): flies Nemo's RK4 twin with Nemo's
+  Reykjavik flight software (`flight/ascent.py`, `flight/booster_asds.py`) and returns the largest payload
+  with and without booster recovery, plus a verdict for a given `payload_t`.
+- `nemo_ground_history` tool (Treasury, CEO): Nemo's saved receipts flagged `sent_by_nemo` (false = another
+  controller used our token), receipted spend, cash series and stream gaps.
+
+```bash
+python3 -m groundseg.agent.nemo_bridge envelope --payload 14.05 --min-dv 61.2
+python3 -m groundseg.agent.nemo_bridge history
+python3 -m groundseg.agent.nemo_bridge import-history    # copy Nemo's packets into data/groundseg.sqlite3
+```
+
 ## Run
 
     python3 -m groundseg ingest              # persistent stream ingestor ($0, read-only)

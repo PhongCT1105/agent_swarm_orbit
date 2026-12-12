@@ -248,6 +248,11 @@ class OrgRunner:
             tools += site_tools(self.state, self.launch, self.signals)
         except Exception:
             log.exception("site_report tool unavailable")
+        try:
+            from .nemo_bridge import nemo_tools
+            tools += nemo_tools(self)
+        except Exception:
+            log.exception("Nemo ground-segment tools unavailable")
         pairs = [("signals", "signal_tools", self.signals), ("launch", "launch_tools", self.launch),
                  ("safety", "safety_tools", self.safety), ("strategy", "strategy_tools", self.strategist),
                  ("forecast", "forecast_tools", self.forecaster), ("learning", "learning_tools", self.learning),

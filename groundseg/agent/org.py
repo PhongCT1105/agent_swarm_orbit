@@ -75,7 +75,7 @@ ENGINEERING = Department(
     owned_actions=frozenset({"register_blueprint", "design_parametric_vehicle", "upload_flight_software",
                              "bind_flight_software", "upload_site_autonomy", "delete_site_autonomy",
                              "delete_blueprint", "delete_flight_software"}),
-    read_tools=("thermal_power_check", "preflight_checklist", "project_economics", "get_signals", "get_state", "get_catalog", "get_asset_history", "get_events", "get_receipts", "read_docs",
+    read_tools=("payload_envelope", "nemo_ground_history", "thermal_power_check", "preflight_checklist", "project_economics", "get_signals", "get_state", "get_catalog", "get_asset_history", "get_events", "get_receipts", "read_docs",
                 "get_action_schema", "validate_program", "economics"),
     effort="high", cadence_ticks=40, llm_cap_usd=22.0,
 )
@@ -100,7 +100,7 @@ LAUNCH = Department(
     owned_actions=frozenset({"build_assembly", "refuel_assembly", "launch_transit", "deploy_kit", "transfer_cargo",
                              "transfer_propellant", "earth_surface_transfer", "dock_assemblies",
                              "undock_assembly", "spot_trade"}),
-    read_tools=("repair_plan", "pending_handoffs", "site_report", "preflight_checklist", "thermal_power_check", "project_economics", "milestone_status", "plan_launch", "launch_window", "launch_history", "get_state", "get_catalog", "get_receipts",
+    read_tools=("payload_envelope", "repair_plan", "pending_handoffs", "site_report", "preflight_checklist", "thermal_power_check", "project_economics", "milestone_status", "plan_launch", "launch_window", "launch_history", "get_state", "get_catalog", "get_receipts",
                 "get_events", "solve_azimuth", "plan_transfer", "get_action_schema", "get_market", "get_safety_status"),
     effort="medium", cadence_ticks=40, llm_cap_usd=18.0,
 )
@@ -131,7 +131,7 @@ TREASURY = Department(
            "0.85 on Earth, 0.08 on surfaces.",
     owned_actions=frozenset({"post_market_order", "cancel_market_order", "repay_credit", "spot_trade",
                              "draw_credit"}),  # draw_credit stays blocked by the policy gate
-    read_tools=("revenue_opportunities", "market_playbooks", "nev_breakdown", "financing_options", "project_economics", "get_track_record", "budget_advice", "department_scorecard", "match_phase", "get_forecast", "get_safety_status", "get_state", "get_market",
+    read_tools=("nemo_ground_history", "revenue_opportunities", "market_playbooks", "nev_breakdown", "financing_options", "project_economics", "get_track_record", "budget_advice", "department_scorecard", "match_phase", "get_forecast", "get_safety_status", "get_state", "get_market",
                 "get_leaderboard", "get_receipts", "economics"),
     effort="low", cadence_ticks=40, petty_cash_per_cycle=20_000.0, llm_cap_usd=10.0,
 )
@@ -163,7 +163,7 @@ EXPLORATION = Department(
            "$265k failed launch is worth it. scan_surface_swathe maps ore grades for mining plans. Prefer "
            "questions whose answer changes a capex decision.",
     owned_actions=frozenset({"scan_surface_swathe", "fire_mass_driver"}),
-    read_tools=("market_playbooks", "milestone_status", "get_signals", "launch_history", "get_state", "get_catalog", "get_asset_history", "read_docs", "economics",
+    read_tools=("payload_envelope", "market_playbooks", "milestone_status", "get_signals", "launch_history", "get_state", "get_catalog", "get_asset_history", "read_docs", "economics",
                 "plan_transfer", "match_phase"),
     effort="medium", cadence_ticks=60, llm_cap_usd=13.0,
 )
@@ -203,7 +203,7 @@ DEPARTMENTS: List[Department] = [MARKET, ENGINEERING, LAUNCH, OPS, TREASURY, BIZ
 BY_KEY: Dict[str, Department] = {d.key: d for d in DEPARTMENTS}
 
 CEO_LLM_CAP_USD = TOTAL_LLM_CAP_USD - sum(d.llm_cap_usd for d in DEPARTMENTS)   # 35.0
-CEO_READ_TOOLS = ("revenue_opportunities", "market_playbooks", "set_active_playbook", "get_standing_priorities", "set_standing_priorities", "ops_review", "pending_handoffs", "repair_plan", "read_inbox", "site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
+CEO_READ_TOOLS = ("payload_envelope", "nemo_ground_history", "revenue_opportunities", "market_playbooks", "set_active_playbook", "get_standing_priorities", "set_standing_priorities", "ops_review", "pending_handoffs", "repair_plan", "read_inbox", "site_report", "preflight_checklist", "nev_breakdown", "project_economics", "financing_options", "milestone_status", "get_track_record", "get_outcome", "get_forecast", "budget_advice", "department_scorecard", "match_phase", "get_safety_status", "get_signals",
                   "get_state", "get_market", "get_leaderboard", "get_asset_history", "economics", "get_receipts",
                   "launch_history")
 
