@@ -292,6 +292,12 @@ class OrgRunner:
                         "purchase; off-Earth unpowered infra 0.88x x health; launch propellant and expended stages are sunk.")
         except Exception:
             log.exception("nev split failed")
+        try:
+            m = self._money_text()
+            if m:
+                parts.append(m)
+        except Exception:
+            log.exception("money line failed")
         for mod, fn, obj in (("handoff", "handoff_text", self.handoff), ("comms", "comms_text", self.comms),
                              ("repair", "repair_text", self.repair)):
             if obj is None:
@@ -575,6 +581,57 @@ class OrgRunner:
             log.info("autopilot %s -> %s", reason, res.get("status") if isinstance(res, dict) else res)
             sent += acts
         return sent
+
+    def _money_text(self) -> str:
+        """Deterministic unit economics: where income comes from and what one more revenue satellite earns."""
+        import re as _re
+        conn = self.store.conn
+        rows = conn.execute("SELECT tick, data FROM packets WHERE kind='telemetry_pulse' ORDER BY rowid DESC "
+                            "LIMIT 400").fetchall()
+        if len(rows) < 2:
+            return ""
+        t1, d1 = rows[0]["tick"], json.loads(rows[0]["data"])
+        t0, d0 = next(((r["tick"], json.loads(r["data"])) for r in rows if r["tick"] <= t1 - 50),
+                      (rows[-1]["tick"], json.loads(rows[-1]["data"])))
+        dt = max(1, t1 - t0)
+        beam = ((d1.get("beamed_power_revenue_usd") or 0) - (d0.get("beamed_power_revenue_usd") or 0)) / dt
+        comp = ((d1.get("orbital_compute_revenue_usd") or 0) - (d0.get("orbital_compute_revenue_usd") or 0)) / dt
+        burn = ((d1.get("cash") or 0) - (d0.get("cash") or 0)) / dt
+        left = max(0, MATCH_END - t1)
+        rec = [r["summary"] for r in conn.execute(
+            "SELECT summary FROM action_receipts WHERE ok=1 ORDER BY rowid DESC LIMIT 400").fetchall()]
+
+        def last_cost(prefix: str, needle: str = "") -> float:
+            for x in rec:
+                if x.startswith(prefix) and needle in x:
+                    m = _re.search(r"for \$([\d,.]+)", x)
+                    if m:
+                        return float(m.group(1).replace(",", ""))
+            return 0.0
+        kit = last_cost("packed payload kit", "SunSat") or 99_900.0
+        vehicle = last_cost("built ", "starter") or last_cost("built ") or 179_000.0
+        fuel = 0.0
+        tick_rows = conn.execute("SELECT tick, summary FROM action_receipts WHERE ok=1 AND summary LIKE 'bought %t %' "
+                                 "ORDER BY rowid DESC LIMIT 6").fetchall()
+        if tick_rows:
+            tk = tick_rows[0]["tick"]
+            for r in tick_rows:
+                m = _re.search(r"for \$([\d,.]+)", r["summary"])
+                if r["tick"] == tk and m:
+                    fuel += float(m.group(1).replace(",", ""))
+        fuel = fuel or 106_000.0
+        sats = sum(1 for a in (self.state.asset_latest() or {}).values()
+                   if "sunsat" in str(a.get("label", "")).lower() or str(a.get("label", "")).lower().startswith("g1"))
+        per_sat = beam / max(1, sats)
+        all_in = kit + vehicle + fuel
+        earn = per_sat * left
+        pay = all_in / per_sat if per_sat > 0 else None
+        return (f"MONEY: income ${beam:,.0f}/tick beamed power ({sats} sat(s), ${per_sat:,.0f}/tick each) + ${comp:,.0f}/tick "
+                f"compute; net cash change ${burn:,.0f}/tick; revenue from other teams so far: none. {left} ticks left. "
+                f"One more SunSat all-in ~${all_in:,.0f} (kit ${kit:,.0f} + vehicle ${vehicle:,.0f} + fuel ${fuel:,.0f})"
+                + (f" -> ~${earn:,.0f} by match end before price saturation, payback ~{pay:,.0f} ticks" if pay else "")
+                + ". Each extra sat lowers price (P=base/(1+0.65Q/Qcap)); check estimate_beamed_revenue and keep "
+                  "the reserve floor.")
 
     def _cycle_running(self) -> bool:
         f = getattr(self, "_cycle_future", None)
