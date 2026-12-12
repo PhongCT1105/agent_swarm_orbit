@@ -1,0 +1,14 @@
+{
+  "tick": 1185,
+  "end_tick": 10080,
+  "markets": {
+    "beamed_energy": {"base_price_usd":480,"demand_capacity":120.4077380952381,"tick_world_supply":16.53346865209532},
+    "orbital_compute": {"base_price_usd":620,"demand_capacity":94.44375,"tick_world_supply":255.84310597147322},
+    "rare_metals": {"base_price_usd":105000,"demand_capacity":169.91517857142858,"tick_world_supply":0},
+    "zero_g_manufacturing": {"base_price_usd":175000,"demand_capacity":80.95059523809525,"tick_world_supply":0}
+  },
+  "projects": [
+    {"name":"Repeat solar pair","sector":"beamed_energy","cost":484502,"output":5.625,"delay":0,"wear":0.02,"operating_cost":0,"terminal_value":0},
+    {"name":"Lower-wear solar pair (hypothesis)","sector":"beamed_energy","cost":484502,"output":5.625,"delay":0,"wear":0.002,"operating_cost":0,"terminal_value":0}
+  ]
+}

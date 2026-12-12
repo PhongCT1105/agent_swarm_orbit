@@ -1,5 +1,7 @@
 # Space Race v18.4 ground segment
 
+See the [investment strategy and offline scenario evaluator](strategy/README.md) before committing capital.
+
 From the repository root with Python 3.10+ and Bash, run
 
 ```bash
