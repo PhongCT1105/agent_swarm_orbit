@@ -77,6 +77,15 @@ local and free: no game actions, stands or LLM calls.
   with and without booster recovery, plus a verdict for a given `payload_t`.
 - `nemo_ground_history` tool (Treasury, CEO): Nemo's saved receipts flagged `sent_by_nemo` (false = another
   controller used our token), receipted spend, cash series and stream gaps.
+- `nemo_flight_programs` tool (Engineering, Launch, CEO): the twin-qualified ascent and booster-landing
+  programs (`nemo-ascent-r35`, `nemo-booster-asds-r1`) with source, lint result and two qualification runs, so
+  the agents upload tested code instead of writing new programs. Both flew on the real server: two orbits,
+  booster landed twice.
+
+Spend controls (in `llm.py`, `org.py`): `SWARM_MODEL` sets the default model, `SWARM_MODEL_OVERRIDES`
+(`ceo=claude-fable-5-2`) runs chosen agents on another model, priced per model, and `SWARM_CADENCE_MULT`
+stretches meeting intervals. Cloud hosting, the status page and going live are in
+[deploy/azure/README.md](deploy/azure/README.md).
 
 ```bash
 python3 -m groundseg.agent.nemo_bridge envelope --payload 14.05 --min-dv 61.2
