@@ -93,6 +93,81 @@ python3 -m groundseg.agent.nemo_bridge history
 python3 -m groundseg.agent.nemo_bridge import-history    # copy Nemo's packets into data/groundseg.sqlite3
 ```
 
+## How Nemo uses Claude, Azure and Durable Intelligence
+
+### Claude (Anthropic): builds the system and runs the company
+
+**Claude Code built it.** The Nemo ground segment (RK4 twin, flight-VM linter, ingestor, daemon), the
+Reykjavik flight programs, the bridge into this swarm, the Azure deploy kit, the status page, the landing page
+and the review video were all written with Claude Code.
+
+**Claude runs the company.** Every agent is a Messages API tool-use loop (`groundseg/agent/llm.py`,
+`run_agent`):
+
+| Agent | Model | Effort |
+|---|---|---|
+| CEO (approves or rejects every proposal, up to 16 turns) | `claude-fable-5-2` | high |
+| Engineering & Design | `claude-opus-5-5` | high |
+| Launch, Fleet Ops, BizDev, Exploration, Strategy Review | `claude-opus-5-5` | medium |
+| Market Intelligence, Treasury | `claude-opus-5-5` | low |
+| Site supervisors (`sup:<pad>`), spawned per spaceport | `claude-opus-5-5` | low |
+
+- Streaming (`client.beta.messages.stream`), adaptive thinking, and `output_config.effort` per department.
+- Prompt caching on the system prompt, the tool list and the latest turn.
+- Server-side fallback (`server-side-fallback-2026-07-01`, `fallbacks="default"`), so a refused request is
+  retried on another model rather than failing the cycle.
+- `eager_input_streaming` on tools, with each tool's input checked before it runs.
+- Models are chosen per agent with `SWARM_MODEL` and `SWARM_MODEL_OVERRIDES`, and every call is priced at the
+  model that answered.
+- Budgets in code: $150 for all Claude calls (`TOTAL_LLM_CAP_USD`), a cap for each department, and $35 for the
+  CEO. An agent that reaches its cap stops calling Claude.
+
+The models propose and decide, but they never touch money directly. Every approved action goes through
+`gate.py`: a $500k cash floor, at most $450k per cycle and $600k per hour, borrowing blocked, and a STOP file
+that halts everything.
+
+**Usage on 12 December 2026:** 2,123 calls for $103.24 (Fable 5.2: 154 calls, $17.68; Opus 5.5: 1,969 calls,
+$85.55). Moving the departments from Fable to Opus cut a full decision cycle from $6.80 to $1.22. Running live
+at the normal meeting rate cost $20–40 an hour.
+
+### Microsoft Azure: keeps it running with the laptops closed
+
+One Ubuntu VM, `nemo-ground` (`Standard_B2als_v2`, Sweden Central, resource group `nemo-rg`), runs as systemd
+services that restart themselves:
+
+| Service | Role |
+|---|---|
+| `nemo-ingest` | Saves every stream packet to SQLite before the game server drops it, 32 ticks later |
+| `nemo-swarm` | The Claude organization above, live through a systemd drop-in |
+| `nemo-status` | Read-only judge page on port 8080 (`/`, `/status`, `/logs`) |
+| nginx | The landing page on port 80 |
+| `nemo-backup.timer` | Hourly SQLite backup, keeps 48 |
+
+- Secrets (`SPACERACE_API_TOKEN`, `ANTHROPIC_API_KEY`, the Durable keys) live only in `/etc/nemo/nemo.env`,
+  mode 600, never in git.
+- The network security group allows SSH only from the team's addresses, and opens only 80 and 8080 to the
+  internet.
+- Provisioned and updated with `deploy/azure/provision.sh` and `push.sh` (Azure CLI). It costs about $35–40 a
+  month of the $200 Azure credit.
+
+### Durable Intelligence: connected, not yet in production
+
+The plan is to make long missions crash-safe: model pad build, fuelling, launch, arrival and kit deployment as
+Durable workflows that advance only on verified receipts, so a restart never repeats an order.
+
+What exists today:
+
+- `make_client()` in `groundseg/agent/llm.py` has a `durable` route (`NEMO_LLM_ROUTE=durable`) that sends
+  every Claude call through the Durable proxy. We worked out what the proxy expects: `Authorization: Bearer
+  <dik_ key>` (`x-api-key` returns 401), a `DI-Project` header (400 without it), and the path
+  `/v1/proxy/anthropic/messages` instead of the SDK's `/v1/messages` (404). The client rewrites the request
+  to match.
+- When we tested on 12 December, requests reached the proxy at the right path, but the proxy's upstream
+  answered 502 "Upstream request failed" and then 503 "Upstream circuit is open". So the live swarm used
+  the direct Claude API (`NEMO_LLM_ROUTE=direct`).
+- That route is not committed yet: a teammate is wiring Durable workflows into the swarm, and this keeps the
+  two from conflicting. The Durable workflow state machines themselves are not built yet.
+
 ## Run
 
     python3 -m groundseg ingest              # persistent stream ingestor ($0, read-only)
