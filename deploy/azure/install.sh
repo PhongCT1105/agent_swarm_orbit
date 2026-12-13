@@ -14,7 +14,9 @@ if [[ ! -f /etc/nemo/nemo.env ]]; then
 # Fill in, then: sudo systemctl restart nemo-ingest
 SPACERACE_API_TOKEN=
 ANTHROPIC_API_KEY=
-SWARM_MODEL=claude-fable-5-2
+SWARM_MODEL=claude-opus-5-5
+SWARM_MODEL_OVERRIDES=ceo=claude-fable-5-2
+NEMO_LLM_ROUTE=direct
 NEMO_ROOT=$APP
 GROUNDSEG_DB=$APP/agent_swarm_orbit/data/groundseg.sqlite3
 ENV

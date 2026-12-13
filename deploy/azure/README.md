@@ -18,7 +18,7 @@ running after laptops close. Nemo's VM: `nemo-ground` in `nemo-rg`, public IP `2
 brew install azure-cli && az login          # once, on your laptop
 ./provision.sh                               # creates resource group nemo-rg + VM nemo-ground
 HOST=nemo@<ip> WITH_DATA=1 ./push.sh         # copies code + saved stream, installs services
-ssh nemo@<ip> sudo nano /etc/nemo/nemo.env   # paste SPACERACE_API_TOKEN and ANTHROPIC_API_KEY
+ssh nemo@<ip> sudo nano /etc/nemo/nemo.env   # paste your keys; every line is in nemo.env.example
 ssh nemo@<ip> sudo systemctl enable --now nemo-ingest
 ```
 

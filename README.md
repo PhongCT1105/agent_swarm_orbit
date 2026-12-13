@@ -93,6 +93,31 @@ python3 -m groundseg.agent.nemo_bridge history
 python3 -m groundseg.agent.nemo_bridge import-history    # copy Nemo's packets into data/groundseg.sqlite3
 ```
 
+## Keys and settings
+
+No keys are in this repository. Two templates show where yours go:
+
+- **Your machine:** `cp .env.example .env` (git-ignored). Only `SPACERACE_API_TOKEN` and `ANTHROPIC_API_KEY`
+  are read from it; export the settings below in your shell.
+- **The Azure VM:** `/etc/nemo/nemo.env` (mode 600). `deploy/azure/install.sh` creates it, and
+  [deploy/azure/nemo.env.example](deploy/azure/nemo.env.example) shows every line. The systemd services
+  load all of it.
+
+| Name | Needed | What it is |
+|---|---|---|
+| `SPACERACE_API_TOKEN` | yes | Your Space Race team token (`sr-…`) |
+| `ANTHROPIC_API_KEY` | for the swarm | Claude API key (`CLAUDE_API_KEY` also works) |
+| `SWARM_MODEL` | no | Default model, `claude-opus-5-5` |
+| `SWARM_MODEL_OVERRIDES` | no | Per-agent models, e.g. `ceo=claude-fable-5-2` |
+| `SWARM_CADENCE_MULT` | no | Above 1, departments meet less often |
+| `NEMO_LLM_ROUTE` | no | `direct` (Claude API) or `durable` (Durable Intelligence proxy) |
+| `DI_API_KEY`, `DI_PROJECT`, `DI_ANTHROPIC_BASE_URL` | only for `durable` | Durable Intelligence key (`dik_…`), project (`prj_…`) and proxy URL |
+| `NEMO_ROOT`, `NEMO_DB` | no | Where the Nemo ground segment and its store are (default: the parent folder) |
+| `GROUNDSEG_DB` | no | The swarm's SQLite store (default `data/groundseg.sqlite3`) |
+| `SPACERACE_BASE_URL` | no | Game server URL |
+
+Azure needs no key file: sign in with `az login` before running `deploy/azure/provision.sh`.
+
 ## How Nemo uses Claude, Azure and Durable Intelligence
 
 ### Claude (Anthropic): builds the system and runs the company
